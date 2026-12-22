@@ -88,6 +88,8 @@ it('estimates the refreshed token rates with cache usage', function (string $pro
     'Gemini routed Argon alias' => ['gemini', 'gemini-4-argon', 1_000_000, 1_000_000, 500_000, 0, 22.1],
     'Gemini routed 2.5 Pro alias' => ['gemini', 'gemini-2.5-pro', 1_000_000, 1_000_000, 500_000, 0, 8.325],
     'Gemini 3.8 Flash after its introductory price' => ['gemini', 'gemini-3.8-flash', 1_000_000, 1_000_000, 500_000, 0, 8.325],
+    'Gemini 3.6 Flash after its introductory price' => ['gemini', 'gemini-3.6-flash', 1_000_000, 1_000_000, 500_000, 0, 8.325],
+    'Gemini routed 3.7 alias' => ['gemini', 'gemini-3.7-flash', 1_000_000, 1_000_000, 500_000, 0, 8.325],
     'Gemini Robotics ER 2 after its introductory price' => ['gemini', 'gemini-robotics-er-2-preview', 1_000_000, 1_000_000, 500_000, 0, 11.1],
     'Mistral Large 4 by its own ID' => ['mistral', 'mistral-large-4-0', 1_000_000, 1_000_000, 500_000, 0, 2.485],
     'Mistral Large 4' => ['mistral', 'mistral-large-4', 1_000_000, 1_000_000, 500_000, 0, 2.485],
@@ -106,7 +108,7 @@ it('estimates the refreshed token rates with cache usage', function (string $pro
     'Gemini Helium' => ['gemini', 'gemini-helium', 1_000_000, 1_000_000, 500_000, 0, 8.2875],
     'GLM 5.3 Flash on Mistral' => ['mistral', 'zai-glm-5-3-flash', 1_000_000, 1_000_000, 500_000, 0, 0.59],
     'DeepSeek peak estimate' => ['deepseek', 'deepseek-flash', 1_000_000, 1_000_000, 500_000, 0, 1.353],
-    'Gemini routed 3.5 alias' => ['gemini', 'gemini-3.5-flash', 1_000_000, 1_000_000, 0, 0, 9.0],
+    'Gemini routed 3.5 alias' => ['gemini', 'gemini-3.5-flash', 1_000_000, 1_000_000, 500_000, 0, 8.325],
     'Jina base token package' => ['jina', 'jina-embeddings-v4', 1_000_000, 0, 0, 0, 0.05],
 ]);
 
