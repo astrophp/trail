@@ -103,10 +103,9 @@ it('estimates the refreshed token rates with cache usage', function (string $pro
     'Gemini Hydrogen' => ['gemini', 'gemini-4-hydrogen', 1_000_000, 1_000_000, 500_000, 0, 8.2875],
     'Gemini Helium' => ['gemini', 'gemini-helium', 1_000_000, 1_000_000, 500_000, 0, 8.2875],
     'GLM 5.3 Flash on Mistral' => ['mistral', 'zai-glm-5-3-flash', 1_000_000, 1_000_000, 500_000, 0, 0.59],
-    'Jina nano list price' => ['jina', 'jina-embeddings-v5-text-nano', 1_000_000, 0, 0, 0, 0.02],
     'DeepSeek peak estimate' => ['deepseek', 'deepseek-flash', 1_000_000, 1_000_000, 500_000, 0, 1.353],
     'Gemini routed 3.5 alias' => ['gemini', 'gemini-3.5-flash', 1_000_000, 1_000_000, 0, 0, 4.5],
-    'Jina list price' => ['jina', 'jina-embeddings-v4', 1_000_000, 0, 0, 0, 0.05],
+    'Jina base token package' => ['jina', 'jina-embeddings-v4', 1_000_000, 0, 0, 0, 0.05],
 ]);
 
 it('prices shipped rerankers with exactly their selected quantities', function (string $provider, string $model, ?int $tokens, ?string $units, string $basis, float $expected) {
@@ -117,7 +116,7 @@ it('prices shipped rerankers with exactly their selected quantities', function (
     'Cohere Rerank 5 by tokens' => ['cohere', 'rerank-v5.0-pro', 1_000_000, '2.000000', 'input_tokens', 0.05],
     'Voyage reported tokens' => ['voyageai', 'rerank-3', 1_000_000, '500.000000', 'input_tokens', 0.05],
     'Voyage Lite' => ['voyageai', 'rerank-3-lite', 1_000_000, null, 'input_tokens', 0.02],
-    'Jina reported tokens' => ['jina', 'jina-reranker-v3.5', 1_000_000, '500.000000', 'input_tokens', 0.05],
+    'Jina package tokens' => ['jina', 'jina-reranker-v3.5', 1_000_000, '500.000000', 'input_tokens', 0.05],
 ]);
 
 it('keeps missing quantities and unverifiable deployment prices unknown', function () {

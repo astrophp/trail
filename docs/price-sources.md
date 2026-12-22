@@ -28,7 +28,9 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
   Google routes deprecated 3.5 Flash to 3.6 Flash, 3.7 Flash and 2.5 Pro to 3.8 Flash, 2.5 Flash to
   3.5 Flash-Lite and 4 Argon to Carbon, so those IDs use the destination's current rates.
 - GLM and DeepSeek models that Mistral hosts use Mistral's own rates. `mistral-large-latest`,
-  `zai-glm-5` and `zai-glm-latest` have the rates of the models they point to now. Mistral Embed's model card supplies its rate separately from the main table.
+  `zai-glm-5` and `zai-glm-latest` have the rates of the models they point to now.
+  Mistral can move them, and the table does not follow. Mistral Embed's model card supplies its rate
+  separately from the main table.
 - xAI uses the default US-east cluster's prices in its public model-page data. Other clusters can
   differ. Only explicitly published aliases are included; `grok-build-latest` currently points to
   Grok 4.5, while `grok-code-fast` and `grok-code-fast-1` point to Grok Build 0.1.
@@ -42,9 +44,12 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
   Current Command R pricing applies to its August 2024 version; deprecated `command-r` is the
   March 2024 alias and retains its distinct rate. Command A uses its official launch publication's
   $2.50/$10 rate, rather than inferring a price from Command A+.
-- Jina uses the list price per model that its public models endpoint returns. Token packages can cost
-  less or more per token, and currency and taxes differ. Embedding and reranking calls use the SDK's
-  reported total tokens; token allowances are not treated as free.
+- Jina sells prepaid token packages that all its APIs share. The table uses the **USD $50 /
+  1,000,000,000-token package**, equivalent to **$0.05 per million**. Larger packages cost $0.045,
+  and currency and taxes differ. Two Jina pages disagree with this rate: its models endpoint lists
+  the nano embedding models at $0.02, and its FAQ calls `jina-embeddings-v4` free. No checked page
+  says that a package is charged less for them, so they keep the package rate. Embedding and
+  reranking calls use the SDK's reported total tokens; token allowances are not treated as free.
 - DeepSeek uses **peak** rates. Off-peak prices are half those rates; the static table does not
   interpret UTC schedules or Chinese public holidays. Its retired V4 Flash IDs are documented
   aliases for the current Flash service, not independent historical price entries.
@@ -91,7 +96,7 @@ and other billing bases need separate capture/pricing support and are outside th
 | `groq` | 6 | [Supported model prices](https://console.groq.com/docs/models), [cache discount](https://console.groq.com/docs/prompt-caching) |
 | `voyageai` | 32 | [Current and legacy pricing](https://docs.voyageai.com/docs/pricing) |
 | `cohere` | 16 | [Pricing tabs and legacy FAQ](https://cohere.com/pricing), [model IDs](https://docs.cohere.com/v2/docs/models), [Command A publication](https://cohere.com/blog/command-a) |
-| `jina` | 15 | [Embedding pricing](https://jina.ai/embeddings/), [reranking billing](https://jina.ai/reranker/), [model IDs](https://jina.ai/models/), [list price per model](https://api.jina.ai/v1/models) |
+| `jina` | 15 | [Token packages](https://jina.ai/pricing), [embedding FAQ](https://jina.ai/embeddings/), [reranking billing](https://jina.ai/reranker/), [model IDs](https://jina.ai/models/), [models endpoint](https://api.jina.ai/v1/models) |
 | `deepseek` | 4 | [Peak/off-peak rates and routed aliases](https://api-docs.deepseek.com/quick_start/pricing) |
 
 The Cohere unit prices appear after choosing the Generative models or Advanced retrieval models
@@ -352,11 +357,11 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
 | `jina-embeddings-v5.1-omni-small` | 0.05 | — | — | — | — | — |
-| `jina-embeddings-v5.1-omni-nano` | 0.02 | — | — | — | — | — |
+| `jina-embeddings-v5.1-omni-nano` | 0.05 | — | — | — | — | — |
 | `jina-embeddings-v5-text-small` | 0.05 | — | — | — | — | — |
-| `jina-embeddings-v5-text-nano` | 0.02 | — | — | — | — | — |
+| `jina-embeddings-v5-text-nano` | 0.05 | — | — | — | — | — |
 | `jina-embeddings-v5-omni-small` | 0.05 | — | — | — | — | — |
-| `jina-embeddings-v5-omni-nano` | 0.02 | — | — | — | — | — |
+| `jina-embeddings-v5-omni-nano` | 0.05 | — | — | — | — | — |
 | `jina-embeddings-v4` | 0.05 | — | — | — | — | — |
 | `jina-embeddings-v3` | 0.05 | — | — | — | — | — |
 | `jina-code-embeddings-0.5b` | 0.05 | — | — | — | — | — |
