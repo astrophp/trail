@@ -58,7 +58,11 @@ Prompts, messages, arguments and results are redacted and cut to a length before
 - **Streaming.** A streamed run is recorded when the SDK reports it. A streamed step carries no
   responding model, so it is priced at the model you asked for. A stream that is never iterated
   records nothing, and a stream that is abandoned part-way stays running until it is marked
-  Incomplete ([below](#reading-the-dashboard)).
+  Incomplete ([below](#reading-the-dashboard)). A stream that fails part-way keeps the tokens the
+  provider had reported by then, from `laravel/ai` 1.4.3 on; see
+  [Known limits](limits.md#usage-of-a-stream-that-failed). From 1.6.0 a stream that closes before the
+  provider finished is Failed with every provider; before, with most of them it is Completed with
+  the text that arrived.
 - **Queued prompts.** `->queue()` only dispatches a job; the SDK fires its events when the worker
   runs it, so the worker records the run, as a trace of its own. Nothing is recorded at dispatch.
 - **Tool approvals.** A run that stops to wait for approval is recorded with the status Awaiting

@@ -35,7 +35,8 @@ it: saved prices, recorded costs, totals and the spend projection.
 ## How an estimate is made
 
 Each model step, embeddings call, classification call and image, audio or transcription call is
-priced by its own usage when it is recorded. A run's cost is the
+priced by its own usage when it is recorded, a failed step that
+[reported usage](limits.md#usage-of-a-stream-that-failed) included. A run's cost is the
 sum of its priced steps.
 
 - Prices are in the install's [currency](#currency) per **one million tokens**, with up to four

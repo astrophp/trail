@@ -1718,7 +1718,7 @@ Everything the run's page needs in one response.
   | -- | -- | -- | -- |
   | `timing` | every span that is not running | `duration_ms` is not `null` | `unfinished` when every span without one stopped short (`incomplete`), else `not_reported` |
   | `responding_model` | every completed step and single call (classification, reranking, image, audio, transcription) | `responding_model` is not `null` | `streamed` for a streamed run, else `not_reported` |
-  | `usage` | every completed billable span | the provider reported a count | `not_reported` |
+  | `usage` | every completed billable span, and every failed one that reported a count | the provider reported a count | `not_reported` |
   | `cost` | every billable span that is not running and reported usage (a running one is `pending`) | it was priced | `no_price` |
   | `system_prompt` | every agent span | a system prompt was stored | `not_stored` |
   | `payloads` | every span | an input or an output was stored | `not_stored` |

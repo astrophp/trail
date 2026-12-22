@@ -9,6 +9,7 @@ use Astro\Trail\Tests\Fixtures\Agents\ResearcherAgent;
 use Astro\Trail\Tests\Fixtures\Capture\Failures;
 use Astro\Trail\Tests\Fixtures\Capture\Streams;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
+use Astro\Trail\Tests\Fixtures\Sdk\Sdk;
 use Astro\Trail\Tests\Fixtures\Storage\DatabaseStoreProbe;
 use Astro\Trail\Tests\Fixtures\Storage\Summaries;
 use Astro\Trail\Tests\Fixtures\Tools\CallbackTool;
@@ -113,6 +114,17 @@ it('summarises a run that failed over, the failed attempt included', function ()
         ($this->model)(['model' => 'model-b', 'input_tokens' => 10, 'uncached_input_tokens' => 10, 'output_tokens' => 5, 'cost' => '0.0001400000']),
     ]);
 });
+
+it('summarises a step that failed after its stream reported usage as a step that reported and was priced', function () {
+    FakeAnthropic::script([FakeAnthropic::streamError('partial', usage: ['input_tokens' => 100, 'output_tokens' => 1])]);
+
+    Streams::drain((new AssistantAgent)->stream('Hi', model: FakeAnthropic::MODEL));
+    [$models] = ($this->summary)();
+
+    expect(withoutRun($models))->toBe([
+        ($this->model)(['provider_first' => true, 'input_tokens' => 100, 'uncached_input_tokens' => 100, 'output_tokens' => 1, 'cost' => '0.0003150000']),
+    ]);
+})->skip(fn () => ! Sdk::reportsUsageOfFailedSteps(), 'Before SDK 1.4.3 a failed step reports no usage.');
 
 it('summarises two providers of one run: a model and an embeddings call in a tool', function () {
     Http::fake(['api.openai.com/*' => Http::response([

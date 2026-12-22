@@ -42,7 +42,8 @@ final class Coverage
                 self::count($respondingModel, $span->responding_model !== null);
             }
 
-            if ($billable && $status === Status::Completed) {
+            // A failed call is not expected to report usage, but what it did report was captured.
+            if ($billable && ($status === Status::Completed || ($status === Status::Failed && $reported))) {
                 self::count($usage, $reported);
             }
 
