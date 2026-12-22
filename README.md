@@ -15,7 +15,7 @@
   <a href="https://packagist.org/packages/astrophp/trail"><img src="https://img.shields.io/packagist/v/astrophp/trail" alt="Latest version on Packagist"></a>
   <a href="https://packagist.org/packages/astrophp/trail"><img src="https://img.shields.io/packagist/php-v/astrophp/trail" alt="PHP version"></a>
   <a href="composer.json"><img src="https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?logo=laravel&logoColor=white" alt="Laravel 12 and 13"></a>
-  <a href="#compatibility"><img src="https://img.shields.io/badge/laravel%2Fai-1.1%20%E2%80%93%201.4-FF2D20" alt="Tested with laravel/ai 1.1 to 1.4"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/laravel%2Fai-1.1%20%E2%80%93%201.7-FF2D20" alt="Tested with laravel/ai 1.1 to 1.7"></a>
   <a href="https://packagist.org/packages/astrophp/trail/stats"><img src="https://img.shields.io/packagist/dt/astrophp/trail" alt="Total downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/astrophp/trail" alt="MIT licence"></a>
 </p>
@@ -41,7 +41,7 @@ It serves a dashboard for those runs from your application, in the way Horizon a
 is a package, not a hosted service: Trail stores recorded runs in your database and sends them to no
 service. Errors inside Trail go to your application's exception handler.
 
-Trail is tested in CI against `laravel/ai` 1.1.0 to 1.4.1, on Laravel 12 and 13, PHP 8.3 to
+Trail is tested in CI against `laravel/ai` 1.1.0 to 1.7.0, on Laravel 12 and 13, PHP 8.3 to
 8.6, and SQLite, MySQL and Postgres ([Compatibility](#compatibility)).
 
 Before it stores anything, Trail redacts secrets and cuts every string to 10,000 characters by
@@ -85,13 +85,19 @@ change:
 
 | | Tested |
 |---|---|
-| `laravel/ai` | 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.4.1 |
+| `laravel/ai` | 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.5.0, 1.6.0, 1.7.0 |
 | Laravel | 12, 13 |
 | PHP | 8.3, 8.4, 8.5, 8.6 |
 | Database | SQLite, MySQL, Postgres |
 
 PHP 8.6 is tested on Laravel 13 only, because Laravel 12's test tools cannot be installed on it
-yet. Composer allows `laravel/ai` 1.1 or newer within 1.x.
+yet. Composer allows `laravel/ai` 1.1 or newer within 1.x. A weekly run also tests the newest 1.x
+release.
+
+If you are on `laravel/ai` 1.2.3 or older, upgrade it to 1.3.0 or newer: those versions put
+[no limit on the size of a remote attachment](https://github.com/laravel/ai/security/advisories/GHSA-5f33-rwrf-x7hf)
+they download. What Trail records also depends on the SDK version; see
+[`laravel/ai` versions](docs/installation.md#laravelai-versions).
 
 ## Install
 

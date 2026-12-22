@@ -9,6 +9,7 @@ use Astro\Trail\Tests\Fixtures\Capture\Failures;
 use Astro\Trail\Tests\Fixtures\Capture\Streams;
 use Astro\Trail\Tests\Fixtures\Capture\ThrowingRecorder;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
+use Astro\Trail\Tests\Fixtures\Sdk\Sdk;
 use Astro\Trail\Tests\Fixtures\Storage\DatabaseStoreProbe;
 use Astro\Trail\Tests\Fixtures\Tools\ApprovalTool;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
@@ -236,6 +237,90 @@ describe('a streamed run that fails', function () {
     });
 });
 
+describe('a stream that fails after the provider reported usage', function () {
+    beforeEach(function () {
+        config(['trail.pricing.anthropic' => [FakeAnthropic::MODEL => ['input' => 3.0, 'output' => 15.0, 'cache_read' => 0.3]]]);
+
+        $this->failure = Captured::failure('exception', StreamErrorException::class, 'Overloaded', 'step', null);
+    });
+
+    it('keeps the tokens and cost of the failed step, counted once in the run', function () {
+        FakeAnthropic::script([
+            FakeAnthropic::toolUse([['id' => 'toolu_1', 'name' => 'lookup', 'input' => ['query' => 'x']]], usage: ['input_tokens' => 100, 'output_tokens' => 20]),
+            FakeAnthropic::streamError('partial text', usage: ['input_tokens' => 200, 'output_tokens' => 1, 'cache_read_input_tokens' => 1000]),
+        ]);
+
+        Streams::drain((new AssistantAgent([new LookupTool]))->stream('Hi', model: FakeAnthropic::MODEL));
+        $run = ($this->stored)()->assertVolatileColumns();
+
+        // Step 0: 100 x 3 + 20 x 15. Step 1: 200 x 3 + 1 x 15 + 1000 x 0.3 (per million tokens). Its input counts the cached tokens too.
+        expect(Captured::pick([$run->trace()], [...Failures::TRACE, 'cache_read_tokens'])[0])->toBe(Failures::trace('failed', false, 4, $this->failure, [
+            'input_tokens' => 1300, 'output_tokens' => 21, 'cost' => '0.0015150000', 'cache_read_tokens' => 1000,
+        ]))->and(Captured::pick($run->spans(), [...Failures::SPAN, 'cache_read_tokens', 'cache_write_tokens']))->toBe([
+            Failures::span('agent', 1, null, 'failed', $this->failure, ['cache_read_tokens' => null, 'cache_write_tokens' => null]),
+            Failures::span('step', 1, 0, 'completed', [], ['input_tokens' => 100, 'output_tokens' => 20, 'cost' => '0.0006000000', 'cache_read_tokens' => null, 'cache_write_tokens' => null]),
+            Failures::span('tool', 1, null, 'completed', [], ['cache_read_tokens' => null, 'cache_write_tokens' => null]),
+            Failures::span('step', 1, 1, 'failed', $this->failure, ['input_tokens' => 1200, 'output_tokens' => 1, 'cost' => '0.0009150000', 'cache_read_tokens' => 1000, 'cache_write_tokens' => null]),
+        ]);
+    })->skip(fn () => ! Sdk::reportsUsageOfFailedSteps(), 'Before SDK 1.4.3 a failed step reports no usage.');
+
+    it('counts each attempt once when the stream is iterated again', function () {
+        FakeAnthropic::script([
+            FakeAnthropic::streamError('partial text', usage: ['input_tokens' => 100, 'output_tokens' => 1]),
+            FakeAnthropic::text('again', usage: ['input_tokens' => 100, 'output_tokens' => 20]),
+        ]);
+
+        $stream = (new AssistantAgent)->stream('Hi', model: FakeAnthropic::MODEL);
+        Streams::drain($stream);
+        Streams::drain($stream);
+        $run = ($this->stored)();
+
+        expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('completed', false, 3, [], [
+            'input_tokens' => 200, 'output_tokens' => 21, 'cost' => '0.0009150000',
+        ]));
+    })->skip(fn () => ! Sdk::reportsUsageOfFailedSteps(), 'Before SDK 1.4.3 a failed step reports no usage.');
+
+    it('leaves the usage and cost unknown when the SDK does not pass it on', function () {
+        FakeAnthropic::script([FakeAnthropic::streamError('partial text', usage: ['input_tokens' => 100, 'output_tokens' => 1])]);
+
+        Streams::drain((new AssistantAgent)->stream('Hi', model: FakeAnthropic::MODEL));
+        $run = ($this->stored)();
+
+        expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('failed', false, 2, $this->failure))
+            ->and(Captured::pick($run->spans(), Failures::SPAN)[1])->toBe(Failures::span('step', 1, 0, 'failed', $this->failure));
+    })->skip(fn () => Sdk::reportsUsageOfFailedSteps(), 'From SDK 1.4.3 a failed step reports the usage of its stream.');
+
+    it('stores usage that is all zero as unknown, not as free', function (array $usage) {
+        FakeAnthropic::script([FakeAnthropic::streamError('partial text', usage: $usage)]);
+
+        Streams::drain((new AssistantAgent)->stream('Hi', model: FakeAnthropic::MODEL));
+        $run = ($this->stored)();
+
+        expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('failed', false, 2, $this->failure))
+            ->and(Captured::pick($run->spans(), Failures::SPAN)[1])->toBe(Failures::span('step', 1, 0, 'failed', $this->failure));
+    })->with([
+        'no cache counts' => [['input_tokens' => 0, 'output_tokens' => 0]],
+        'cache counts of zero' => [['input_tokens' => 0, 'output_tokens' => 0, 'cache_read_input_tokens' => 0, 'cache_creation_input_tokens' => 0]],
+    ]);
+});
+
+describe('a stream that closes before its finish event', function () {
+    it('is a failed step with no usage, since the SDK reports none', function () {
+        FakeAnthropic::script([FakeAnthropic::streamCutShort('partial text')]);
+
+        Streams::drain((new AssistantAgent)->stream('Hi', model: FakeAnthropic::MODEL));
+        $run = ($this->stored)()->assertVolatileColumns();
+
+        $failure = Captured::failure('exception', StreamErrorException::class, 'The provider ended the stream without completing the step.', 'step', null);
+
+        expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('failed', false, 2, $failure))
+            ->and(Captured::pick($run->spans(), Failures::SPAN))->toBe([
+                Failures::span('agent', 1, null, 'failed', $failure),
+                Failures::span('step', 1, 0, 'failed', $failure),
+            ]);
+    })->skip(fn () => ! Sdk::failsStreamsCutShort(), 'Before SDK 1.6.0 a stream that is cut short completes.');
+});
+
 describe('a stream the consumer abandons', function () {
     // The stop points of the SDK's own abandoned-stream test: the event the consumer stopped at, and which one of its kind.
     it('is flushed as running with exactly the spans seen so far', function (string $event, int $occurrence, array $spans) {
@@ -265,6 +350,25 @@ describe('a stream the consumer abandons', function () {
         'after the last text of the final step' => ['TextEnd', 2, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'running']]],
         'on the final StreamEnd' => ['StreamEnd', 1, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'completed']]],
     ]);
+
+    it('leaves the step open and records no tool when it stops while a tool call is being written', function () {
+        config(['trail.pricing.anthropic' => [FakeAnthropic::MODEL => ['input' => 3.0, 'output' => 15.0]]]);
+
+        $id = Streams::abandonedAt('ToolInputDelta');
+        gc_collect_cycles();
+
+        Trail::flush();
+        $run = Captured::read($id);
+        $unknown = ['ended_at', 'duration_ms', 'output', 'input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens', 'reasoning_tokens', 'cost', 'error_class'];
+
+        // The model never finished asking for the tool, so there is no call, no answer and no usage to store.
+        expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('running', false, 2))
+            ->and(Captured::pick($run->spans(), Failures::SPAN))->toBe([
+                Failures::span('agent', 1, null, 'running'),
+                Failures::span('step', 1, 0, 'running'),
+            ])
+            ->and(Captured::pick($run->rawSpans(), $unknown))->toBe(array_fill(0, 2, array_fill_keys($unknown, null)));
+    })->skip(fn () => ! Sdk::streamsToolInput(), 'Before SDK 1.4.2 the input of a tool call is not streamed.');
 
     it('closes the abandoned attempt\'s open spans as incomplete when the same stream is iterated again', function () {
         FakeAnthropic::script([

@@ -625,7 +625,6 @@ class Recorder
         }
 
         $response = $event->response;
-        $usage = $response->usage;
 
         // The SDK gives a step empty structured data when its text decodes to nothing: a step that calls
         // tools, or an answer that is blank, prose or cut short. Only an empty JSON value is a real answer.
@@ -643,25 +642,37 @@ class Recorder
             ...($structured === null ? [] : ['structured' => $structured]),
         ]);
 
-        // A provider that sent no usage block shows up as zero tokens and no cache counts; that is not "free".
-        $reported = $usage->inputTokens !== 0
-            || $usage->outputTokens !== 0
-            || $usage->cacheReadInputTokens !== null
-            || $usage->cacheWriteInputTokens !== null;
-
         $step->status = Status::Completed;
         $step->durationMs = $event->time;
         $step->endedAt = $now;
         // A streamed step only knows the model it was requested against.
         $step->respondingModel = $run->streamed ? null : $response->meta->model;
         $step->apply('output', $output);
-        $step->inputTokens = $reported ? $usage->inputTokens : null;
-        $step->outputTokens = $reported ? $usage->outputTokens : null;
-        $step->cacheReadTokens = $reported ? $usage->cacheReadInputTokens : null;
-        $step->cacheWriteTokens = $reported ? $usage->cacheWriteInputTokens : null;
-        $step->reasoningTokens = $reported ? $usage->reasoningTokens : null;
+        $this->stepUsage($step, $response->usage);
 
         $run->step = null;
+    }
+
+    /**
+     * What a step used. A provider that sent no usage block shows up as zero tokens and no cache
+     * counts; that is not "free", so nothing is stored for it.
+     */
+    private function stepUsage(SpanDraft $step, TextUsage $usage): void
+    {
+        $reported = $usage->inputTokens !== 0
+            || $usage->outputTokens !== 0
+            || $usage->cacheReadInputTokens !== null
+            || $usage->cacheWriteInputTokens !== null;
+
+        if (! $reported) {
+            return;
+        }
+
+        $step->inputTokens = $usage->inputTokens;
+        $step->outputTokens = $usage->outputTokens;
+        $step->cacheReadTokens = $usage->cacheReadInputTokens;
+        $step->cacheWriteTokens = $usage->cacheWriteInputTokens;
+        $step->reasoningTokens = $usage->reasoningTokens;
     }
 
     public function toolInvoking(InvokingTool $event): void
@@ -726,14 +737,37 @@ class Recorder
             );
         }
 
-        // A failed step reports no usage, and none is invented.
+        $usage = $this->usageBeforeFailure($event);
+
         $step->status = Status::Failed;
         $step->durationMs = $event->time;
         $step->endedAt = $now;
         $step->fail($failure);
 
+        if ($usage !== null) {
+            $this->stepUsage($step, $usage);
+        }
+
         $run->step = null;
         $run->remember($event->exception, ErrorSource::Step);
+    }
+
+    /**
+     * The usage the provider reported before a stream failed, or null when it reported none. The
+     * SDK passes it on from 1.4.3; earlier versions have no such property. These are the counts the
+     * stream opened with, so zeros alone, cache counts included, only mean that nothing was counted yet.
+     */
+    private function usageBeforeFailure(object $event): ?TextUsage
+    {
+        $usage = $event->usage ?? null;
+
+        if (! $usage instanceof TextUsage) {
+            return null;
+        }
+
+        $highest = max($usage->inputTokens, $usage->outputTokens, $usage->cacheReadInputTokens ?? 0, $usage->cacheWriteInputTokens ?? 0);
+
+        return $highest > 0 ? $usage : null;
     }
 
     public function toolFailed(ToolFailed $event): void

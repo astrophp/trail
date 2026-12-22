@@ -13,9 +13,11 @@ use Astro\Trail\Tests\Fixtures\Tools\ApprovalTool;
 use Astro\Trail\Tests\Fixtures\Tools\CallbackTool;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
 use Illuminate\Http\Client\RequestException;
+use Laravel\Ai\Ai;
 use Laravel\Ai\Approvals\Decision;
 use Laravel\Ai\Events\AgentFailed;
 use Laravel\Ai\Events\PromptingAgent;
+use Laravel\Ai\Events\StepFailed;
 use Laravel\Ai\Events\ToolFailed;
 use Laravel\Ai\Events\ToolInvoked;
 use Laravel\Ai\Responses\Data\ToolCall;
@@ -122,3 +124,35 @@ it('says whether a resumed run sends the tool results in the order of the calls'
     expect($sent)->toEqualCanonicalizing(['toolu_1', 'toolu_2'])
         ->and($sent === ['toolu_1', 'toolu_2'])->toBe(Sdk::ordersResumedToolResultsByCall(), sdkFlagDisagrees('ordersResumedToolResultsByCall', 'sent the results as ['.implode(', ', $sent).']'));
 });
+
+it('says whether a failed step reports the usage of its stream', function () {
+    FakeAnthropic::script([FakeAnthropic::streamError('partial', usage: ['input_tokens' => 100, 'output_tokens' => 1])]);
+
+    Streams::drain((new AssistantAgent)->stream('Hi'));
+
+    $usage = get_object_vars($this->sdk->sole(StepFailed::class)->event)['usage'] ?? null;
+
+    expect($usage !== null)->toBe(Sdk::reportsUsageOfFailedSteps(), sdkFlagDisagrees('reportsUsageOfFailedSteps', $usage === null
+        ? 'reported no usage for a stream that failed'
+        : 'reported the usage of a stream that failed'));
+});
+
+it('says whether a stream that closes before its finish event fails its step', function () {
+    FakeAnthropic::script([FakeAnthropic::streamCutShort('partial')]);
+
+    [, $failure] = Streams::drain((new AssistantAgent)->stream('Hi'));
+
+    expect($failure !== null)->toBe(Sdk::failsStreamsCutShort(), sdkFlagDisagrees('failsStreamsCutShort', $failure === null
+        ? 'completed a stream that was cut short'
+        : 'raised '.$failure::class.' for a stream that was cut short'));
+});
+
+it('says whether the laravel-cloud and open-responses drivers exist', function (string $driver) {
+    config(['ai.providers.gateway' => ['driver' => $driver, 'key' => 'test-key', 'url' => 'https://gateway.test']]);
+
+    $failure = Failures::outcome(fn () => Ai::textProvider('gateway'));
+
+    expect($failure === null)->toBe(Sdk::hasGatewayProviders(), sdkFlagDisagrees('hasGatewayProviders', $failure === null
+        ? "has the {$driver} driver"
+        : "raised {$failure->getMessage()}"));
+})->with(['laravel-cloud', 'open-responses']);

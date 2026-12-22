@@ -722,6 +722,25 @@ describe('a run written as rows', function () {
         expect($coverage['responding_model'])->toBe(['state' => 'partial', 'captured' => 1, 'expected' => 2, 'reason' => 'not_reported']);
     });
 
+    it('counts the usage a failed step reported, and does not expect usage of one that reported none', function () {
+        $trace = traceShowRun(['status' => Status::Failed, 'input_tokens' => 100, 'output_tokens' => 1, 'cost' => 0.0003]);
+        traceShowSpan($trace, 1, ['type' => SpanType::Agent, 'status' => Status::Failed]);
+        traceShowSpan($trace, 2, ['parent_id' => 'span-1', 'status' => Status::Failed, 'input_tokens' => 100, 'output_tokens' => 1, 'cost' => 0.0003]);
+
+        $body = traceShowRows($this);
+
+        expect($body['data']['spans'][1]['usage'])->toMatchArray(['state' => 'reported', 'input_tokens' => 100, 'output_tokens' => 1, 'total_tokens' => 101])
+            ->and($body['data']['spans'][1]['cost'])->toBe(['state' => 'estimated', 'amount' => 0.0003])
+            ->and($body['data']['usage']['agents'][0]['cost'])->toBe(['state' => 'estimated', 'amount' => 0.0003])
+            ->and($body['data']['trace']['cost'])->toBe(['state' => 'estimated', 'amount' => 0.0003])
+            ->and($body['data']['coverage']['usage'])->toBe(['state' => 'captured', 'captured' => 1, 'expected' => 1, 'reason' => null])
+            ->and($body['data']['coverage']['cost'])->toBe(['state' => 'captured', 'captured' => 1, 'expected' => 1, 'reason' => null]);
+
+        traceShowSpan($trace, 3, ['parent_id' => 'span-1', 'status' => Status::Failed]);
+
+        expect(traceShowRows($this)['data']['coverage']['usage'])->toBe(['state' => 'captured', 'captured' => 1, 'expected' => 1, 'reason' => null]);
+    });
+
     it('counts the system prompts and payloads that were stored', function () {
         $trace = traceShowRun();
         traceShowSpan($trace, 1, ['type' => SpanType::Agent, 'input' => ['prompt' => 'Hi', 'system' => 'Be brief']]);

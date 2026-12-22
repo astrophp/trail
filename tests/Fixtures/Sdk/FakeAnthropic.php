@@ -93,11 +93,24 @@ class FakeAnthropic
     }
 
     /**
-     * A streamed turn that sends some text and then an error event instead of finishing.
+     * A streamed turn that sends some text and then an error event instead of finishing. The stream
+     * starts with the given usage, as the API reports it, or with none.
+     *
+     * @param  array<string, int>|null  $usage
      */
-    public static function streamError(string $textBefore = '', string $message = 'Overloaded', string $type = 'overloaded_error'): array
+    public static function streamError(string $textBefore = '', string $message = 'Overloaded', string $type = 'overloaded_error', ?array $usage = null): array
     {
-        return self::text($textBefore) + ['stream_error' => ['type' => $type, 'message' => $message]];
+        return ['usage' => $usage, 'stream_error' => ['type' => $type, 'message' => $message]] + self::text($textBefore);
+    }
+
+    /**
+     * A streamed turn that sends some text and then closes, with neither a stop reason nor an error.
+     *
+     * @param  array<string, int>  $usage
+     */
+    public static function streamCutShort(string $textBefore, array $usage = []): array
+    {
+        return self::text($textBefore, $usage) + ['cut_short' => true];
     }
 
     /**
@@ -190,12 +203,17 @@ class FakeAnthropic
     protected function serverSentEvents(array $turn): string
     {
         $usage = $turn['usage'];
-        $outputTokens = $usage['output_tokens'];
-        unset($usage['output_tokens']);
+        $outputTokens = $usage['output_tokens'] ?? 0;
+
+        if (! isset($turn['stream_error'])) {
+            // A turn that finishes reports its output tokens at the end.
+            unset($usage['output_tokens']);
+            $usage += ['output_tokens' => 0];
+        }
 
         $events = [[
             'type' => 'message_start',
-            'message' => ['id' => 'msg_test', 'model' => $turn['model'], 'usage' => $usage + ['output_tokens' => 0]],
+            'message' => ['id' => 'msg_test', 'model' => $turn['model']] + ($usage === null ? [] : ['usage' => $usage]),
         ]];
 
         foreach ($turn['content'] as $index => $block) {
@@ -221,7 +239,7 @@ class FakeAnthropic
 
         if (isset($turn['stream_error'])) {
             $events[] = ['type' => 'error', 'error' => $turn['stream_error']];
-        } else {
+        } elseif (! isset($turn['cut_short'])) {
             $events[] = ['type' => 'message_delta', 'delta' => ['stop_reason' => $turn['stop_reason']], 'usage' => ['output_tokens' => $outputTokens]];
             $events[] = ['type' => 'message_stop'];
         }

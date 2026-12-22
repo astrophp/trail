@@ -66,6 +66,32 @@ final class Sdk
     }
 
     /**
+     * StepFailed carries the usage the provider reported before a stream failed. Before 1.4.3 it
+     * has no usage property.
+     */
+    public static function reportsUsageOfFailedSteps(): bool
+    {
+        return self::atLeast('1.4.3');
+    }
+
+    /**
+     * The laravel-cloud and open-responses provider drivers exist. They arrived in 1.5.0.
+     */
+    public static function hasGatewayProviders(): bool
+    {
+        return self::atLeast('1.5.0');
+    }
+
+    /**
+     * A stream that closes before its finish event fails its step with every provider. Before 1.6.0
+     * an Anthropic step completes with what arrived.
+     */
+    public static function failsStreamsCutShort(): bool
+    {
+        return self::atLeast('1.6.0');
+    }
+
+    /**
      * The installed laravel/ai version, as major.minor.patch.
      */
     public static function version(): string

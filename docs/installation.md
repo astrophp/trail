@@ -4,7 +4,8 @@
 
 - PHP 8.3, 8.4, 8.5 or 8.6 (8.6 is tested on Laravel 13 only)
 - Laravel 12 or 13
-- `laravel/ai` 1.1 or newer within 1.x. The test suite runs against 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.4.1.
+- `laravel/ai` 1.1 or newer within 1.x; 1.3.0 or newer is recommended ([versions](#laravelai-versions)).
+  The test suite runs against 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.5.0, 1.6.0 and 1.7.0.
 - A database Trail can write to: SQLite, MySQL or Postgres. The test suite runs on all three.
 
 ## Install
@@ -32,6 +33,27 @@ directory, and `php artisan migrate` runs them with your own. They create six ta
 
 To keep these tables on another connection than your default one, set `TRAIL_DB_CONNECTION`
 **before** you migrate ([Storage](operations.md#storage)).
+
+## `laravel/ai` versions
+
+Trail works the same way on every version it supports, but it can only record what the SDK reports,
+and newer versions report more:
+
+| From | What changes in Trail |
+| -- | -- |
+| 1.2.2 | A failed embeddings, classification, reranking, image, audio or transcription call is recorded as Failed, with its error. Before, no event names it, so it mostly ends as Incomplete. |
+| 1.4.0 | A tool that throws no longer ends the run, so a failed tool can sit in a completed run. The call that writes a conversation's title is recorded and priced. |
+| 1.4.1 | A sub-agent that fails also fails the tool that delegated to it. |
+| 1.4.3 | A streamed step that fails keeps the tokens the provider reported before the failure, and their cost. Before, the tokens are Not reported and the cost is Not captured. An OpenRouter rate limit or overload sent in a `200` response is classified as such and can fail over, unless the call was streamed. |
+| 1.5.0 | Runs through the `laravel-cloud` and `open-responses` providers are recorded under those names. Trail lists a cost for them once their models have [a price](cost.md#how-a-price-is-found). |
+| 1.6.0 | A stream that closes before the provider finished is a Failed run. Before, that was so for OpenAI from 1.2.1, while with most other providers it is Completed with the text that arrived. |
+| 1.7.0 | Each delegation to a sub-agent that remembers conversations opens a conversation of its own. When titles are generated, each one adds a title run to the trace. |
+
+[What is recorded](recording.md) has the detail.
+
+**Upgrade from 1.2.3 or older.** Those versions download remote attachments
+[with no limit on their size](https://github.com/laravel/ai/security/advisories/GHSA-5f33-rwrf-x7hf),
+which 1.3.0 fixes. Composer may also refuse to install a version with a known advisory.
 
 ## Before production: `trail:install`
 

@@ -14,6 +14,26 @@ Trail records what the SDK reports through its events, so a few things cannot be
 - Embeddings served from the SDK's embeddings cache fire no events, so they do not appear.
 - Image, audio and transcription calls are recorded, but never their image or audio bytes.
 
+## Usage of a stream that failed
+
+A streamed step that fails keeps the tokens and cost the provider reported before the failure, and
+they count in the run's totals:
+
+- **From `laravel/ai` 1.4.3 only.** Before, the SDK does not pass them on, so Trail has neither.
+- **Only when the stream carries an error event with usage.** The SDK reads it for Anthropic, OpenAI
+  and Azure OpenAI, and for Claude models on Laravel Cloud. For other providers, for a connection that
+  drops and for a stream that closes early, it reports none, and Trail stores none.
+- **It can be lower than what you are charged.** It is the provider's last count before the failure.
+  Anthropic reports the input when a stream starts and the output when it ends, so the output of a
+  stream that failed is mostly missing from its count.
+
+## A tool call cut off by the token limit
+
+When a model reaches its token limit in the middle of a tool call, the SDK does not run the tool, so
+there is no tool span. The step is Completed with the finish reason `length`. Whether it lists the
+call depends on the provider and on streaming; when it does, the arguments are empty, because the SDK
+could not read them.
+
 ## A paused run and the run that resumed it are separate traces
 
 A run that stops for tool approval is one trace, with the status Awaiting approval. The run that
