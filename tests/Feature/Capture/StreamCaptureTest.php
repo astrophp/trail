@@ -348,6 +348,25 @@ describe('a stream the consumer abandons', function () {
         'on the final StreamEnd' => ['StreamEnd', 1, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'completed']]],
     ]);
 
+    it('leaves the step open and records no tool when it stops while a tool call is being written', function () {
+        config(['trail.pricing.anthropic' => [FakeAnthropic::MODEL => ['input' => 3.0, 'output' => 15.0]]]);
+
+        $id = Streams::abandonedAt('ToolInputDelta');
+        gc_collect_cycles();
+
+        Trail::flush();
+        $run = Captured::read($id);
+        $unknown = ['ended_at', 'duration_ms', 'output', 'input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens', 'reasoning_tokens', 'cost', 'error_class'];
+
+        // The model never finished asking for the tool, so there is no call, no answer and no usage to store.
+        expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('running', false, 2))
+            ->and(Captured::pick($run->spans(), Failures::SPAN))->toBe([
+                Failures::span('agent', 1, null, 'running'),
+                Failures::span('step', 1, 0, 'running'),
+            ])
+            ->and(Captured::pick($run->rawSpans(), $unknown))->toBe(array_fill(0, 2, array_fill_keys($unknown, null)));
+    })->skip(fn () => ! Sdk::streamsToolInput(), 'Before SDK 1.4.2 the input of a tool call is not streamed.');
+
     it('closes the abandoned attempt\'s open spans as incomplete when the same stream is iterated again', function () {
         FakeAnthropic::script([
             FakeAnthropic::toolUse([['id' => 'toolu_1', 'name' => 'lookup', 'input' => ['query' => 'x']]], text: 'Let me look'),
