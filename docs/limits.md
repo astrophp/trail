@@ -72,7 +72,8 @@ values, so a stale run can also show as Incomplete up to an hour late in that wi
 
 ## Default prices use base rates
 
-The prices in `config/trail.php` were verified against official sources on 2026-10-14. They use
+The prices in `config/trail.php` were verified against official sources on 2026-12-22, except
+[a few entries](price-sources.md#not-re-verified). They use
 standard, non-batch base rates, with explicit DeepSeek peak and Jina token-package assumptions. They do
 not model long-context surcharges, which some OpenAI, Gemini and xAI models apply above a
 prompt-size threshold, nor Anthropic's one-hour cache writes or cache storage fees. A run that

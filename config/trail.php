@@ -326,8 +326,8 @@ return [
     | "gpt-5-2025-08-07" for "gpt-5") uses the same rates unless an exact
     | entry overrides it. Any other model is unpriced until it is added.
     |
-    | Verified against official sources on 2026-10-14. See docs/price-sources.md
-    | for all entries, sources, aliases and exceptions. Defaults use standard,
+    | Verified against official sources on 2026-12-22. See docs/price-sources.md
+    | for all entries, sources, aliases, exceptions and unverified rates. Defaults use standard,
     | non-batch base rates; DeepSeek uses peak rates and Jina the USD 50 / 1B
     | token package. They exclude long-context, regional and service-tier
     | surcharges, cache storage fees and Anthropic's one-hour cache writes
@@ -341,20 +341,24 @@ return [
 
         // https://platform.claude.com/docs/en/about-claude/pricing
         'anthropic' => [
+            'claude-fable-5-2' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.20, 'cache_write' => 10.00],
             'claude-fable-5-1' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 0.25, 'cache_write' => 12.50],
             'claude-fable-5' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 1.00, 'cache_write' => 12.50],
+            'claude-opus-5-6' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20, 'cache_write' => 5.00],
             'claude-opus-5-5' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20, 'cache_write' => 5.00],
             'claude-opus-5' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
             'claude-opus-4-8' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
             'claude-opus-4-7' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
             'claude-opus-4-6' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
             'claude-opus-4-5' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
+            'claude-sonnet-5-6' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
             'claude-sonnet-5-5' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
             'claude-sonnet-5' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.20, 'cache_write' => 2.50],
             'claude-sonnet-4-6' => ['input' => 3.00, 'output' => 15.00, 'cache_read' => 0.30, 'cache_write' => 3.75],
             'claude-sonnet-4-5' => ['input' => 3.00, 'output' => 15.00, 'cache_read' => 0.30, 'cache_write' => 3.75],
             'claude-haiku-4-5' => ['input' => 1.00, 'output' => 5.00, 'cache_read' => 0.10, 'cache_write' => 1.25],
             'claude-haiku-5-5' => ['input' => 0.10, 'output' => 0.50, 'cache_read' => 0.01, 'cache_write' => 0.125],
+            'claude-mythos-5-2' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.20, 'cache_write' => 10.00],
             'claude-mythos-5-1' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 0.25, 'cache_write' => 12.50],
             'claude-mythos-5' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 1.00, 'cache_write' => 12.50],
             'claude-opus-4-1' => ['input' => 15.00, 'output' => 75.00, 'cache_read' => 1.50, 'cache_write' => 18.75],
@@ -365,9 +369,13 @@ return [
 
         // https://developers.openai.com/api/docs/pricing
         'openai' => [
+            'gpt-6.3-astra' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 10.00],
+            'gpt-6.2-astra' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 10.00],
             'gpt-6-astra' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 1.00, 'cache_write' => 12.50],
+            'gpt-6.2-sol' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
             'gpt-6.1-sol' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
             'gpt-6-sol' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.20, 'cache_write' => 2.50],
+            'gpt-6.1-terra' => ['input' => 1.00, 'output' => 5.00, 'cache_read' => 0.05, 'cache_write' => 1.25],
             'gpt-6-luna' => ['input' => 0.10, 'output' => 0.50, 'cache_read' => 0.01, 'cache_write' => 0.125],
             'gpt-5.6-terra' => ['input' => 2.00, 'output' => 12.00, 'cache_read' => 0.20, 'cache_write' => 2.50],
             'gpt-5.6-luna' => ['input' => 0.20, 'output' => 1.20, 'cache_read' => 0.02, 'cache_write' => 0.25],
@@ -397,22 +405,43 @@ return [
             'text-embedding-3-small' => ['input' => 0.02],
             'text-embedding-3-large' => ['input' => 0.13],
             'text-embedding-ada-002' => ['input' => 0.10],
-            'gpt-5.6-sol' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.40, 'cache_write' => 5.00],
+            'gpt-5.6-sol' => ['input' => 5.00, 'output' => 30.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
             'gpt-4o-2024-05-13' => ['input' => 5.00, 'output' => 15.00],
             'o1-pro' => ['input' => 150.00, 'output' => 600.00],
             'gpt-4-turbo-2024-04-09' => ['input' => 10.00, 'output' => 30.00],
             'gpt-4-0613' => ['input' => 30.00, 'output' => 60.00],
             'gpt-3.5-turbo' => ['input' => 0.50, 'output' => 1.50],
             'gpt-3.5-turbo-1106' => ['input' => 1.00, 'output' => 2.00],
-            'gpt-5.6' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.40, 'cache_write' => 5.00],
+            'gpt-5.6' => ['input' => 5.00, 'output' => 30.00, 'cache_read' => 0.50, 'cache_write' => 6.25],
+            'chat-latest' => ['input' => 5.00, 'output' => 30.00, 'cache_read' => 0.50],
+            'gpt-5.3-codex' => ['input' => 1.75, 'output' => 14.00, 'cache_read' => 0.175],
+            'gpt-5-search-api' => ['input' => 1.25, 'output' => 10.00, 'cache_read' => 0.125],
+            'gpt-6.2-cyber' => ['input' => 40.00, 'output' => 200.00, 'cache_read' => 2.00, 'cache_write' => 50.00],
+            'gpt-6-cyber' => ['input' => 20.00, 'output' => 100.00, 'cache_read' => 2.00, 'cache_write' => 25.00],
             'gpt-5.6-cyber' => ['input' => 12.50, 'output' => 75.00, 'cache_read' => 1.25, 'cache_write' => 15.625],
             'gpt-5.5-cyber' => ['input' => 12.50, 'output' => 75.00, 'cache_read' => 1.25],
+            'gpt-5.5-cyber-preview' => ['input' => 12.50, 'output' => 75.00, 'cache_read' => 1.25],
+            'gpt-6-rosalind' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 1.00, 'cache_write' => 12.50],
             'gpt-rosalind-research' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50],
             'gpt-rosalind-discovery' => ['input' => 5.00, 'output' => 25.00, 'cache_read' => 0.50],
+            'gpt-6.3-astra-law' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 10.00],
+            'gpt-6.2-astra-law' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 10.00],
+            'gpt-6-astra-law' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 1.00],
+            'gpt-6.3-astra-healthcare' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 10.00],
+            'gpt-6.2-astra-healthcare' => ['input' => 8.00, 'output' => 40.00, 'cache_read' => 0.40, 'cache_write' => 10.00],
+            'gpt-6.2-sol-healthcare' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10, 'cache_write' => 2.50],
+            'gpt-6-astra-healthcare' => ['input' => 10.00, 'output' => 50.00, 'cache_read' => 1.00],
+            'gpt-6.1-sol-healthcare' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10],
+            'gpt-6.1-terra-healthcare' => ['input' => 1.00, 'output' => 5.00, 'cache_read' => 0.05, 'cache_write' => 1.25],
+            'gpt-6-luna-healthcare' => ['input' => 0.10, 'output' => 0.50, 'cache_read' => 0.01, 'cache_write' => 0.125],
         ],
 
         // https://ai.google.dev/gemini-api/docs/pricing
         'gemini' => [
+            'gemini-4-carbon' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20],
+            'gemini-4-neon' => ['input' => 3.00, 'output' => 15.00, 'cache_read' => 0.15],
+            'gemini-4-hydrogen' => ['input' => 1.50, 'output' => 7.50, 'cache_read' => 0.075],
+            'gemini-helium' => ['input' => 1.50, 'output' => 7.50, 'cache_read' => 0.075],
             'gemini-3.8-flash' => ['input' => 0.75, 'output' => 3.75, 'cache_read' => 0.075],
             'gemini-3.7-flash' => ['input' => 0.75, 'output' => 3.75, 'cache_read' => 0.075],
             'gemini-3.6-flash' => ['input' => 0.75, 'output' => 3.75, 'cache_read' => 0.075],
@@ -421,17 +450,32 @@ return [
             'gemini-3.1-flash-lite' => ['input' => 0.25, 'output' => 1.50, 'cache_read' => 0.025],
             'gemini-3.1-pro-preview' => ['input' => 2.00, 'output' => 12.00, 'cache_read' => 0.20],
             'gemini-3-flash-preview' => ['input' => 0.50, 'output' => 3.00, 'cache_read' => 0.05],
-            'gemini-2.5-pro' => ['input' => 1.25, 'output' => 10.00, 'cache_read' => 0.125],
+            'gemini-2.5-pro' => ['input' => 0.75, 'output' => 3.75, 'cache_read' => 0.075],
             'gemini-2.5-flash' => ['input' => 0.30, 'output' => 2.50, 'cache_read' => 0.03],
             'gemini-2.5-flash-lite' => ['input' => 0.10, 'output' => 0.40, 'cache_read' => 0.01],
+            'gemini-decision-2' => ['input' => 0.10],
+            'gemini-decision-1' => ['input' => 0.10],
+            'gemini-embedding-001' => ['input' => 0.15],
             'gemini-embedding-2' => ['input' => 0.20],
-            'gemini-4-argon' => ['input' => 2.00, 'output' => 10.00, 'cache_read' => 0.10],
+            'gemini-4-argon' => ['input' => 4.00, 'output' => 20.00, 'cache_read' => 0.20],
             'gemini-3.1-pro-preview-customtools' => ['input' => 2.00, 'output' => 12.00, 'cache_read' => 0.20],
             'gemini-robotics-er-2-preview' => ['input' => 1.00, 'output' => 5.00, 'cache_read' => 0.10],
         ],
 
         // https://docs.mistral.ai/inference/pricing
         'mistral' => [
+            'mistral-large-4-0' => ['input' => 0.70, 'output' => 2.10, 'cache_read' => 0.07],
+            'mistral-5-flash' => ['input' => 0.21, 'output' => 0.60, 'cache_read' => 0.025],
+            'mistral-5-nano' => ['input' => 0.105, 'output' => 0.30, 'cache_read' => 0.0125],
+            'zai-glm-5-4' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.18],
+            'zai-glm-5-3' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.14],
+            'deepseek-v4-1-flash-1017' => ['input' => 0.30, 'output' => 1.20, 'cache_read' => 0.007],
+            'mistral-large-latest' => ['input' => 0.70, 'output' => 2.10, 'cache_read' => 0.07],
+            'mistral-5-0-flash' => ['input' => 0.21, 'output' => 0.60, 'cache_read' => 0.025],
+            'mistral-5-0-nano' => ['input' => 0.105, 'output' => 0.30, 'cache_read' => 0.0125],
+            'zai-glm-5' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.14],
+            'zai-glm-latest' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.14],
+            'zai-glm-5-3-flash' => ['input' => 0.15, 'output' => 0.50, 'cache_read' => 0.03],
             'mistral-large-2512' => ['input' => 0.50, 'output' => 1.50, 'cache_read' => 0.05],
             'mistral-medium-3-5' => ['input' => 1.50, 'output' => 7.50, 'cache_read' => 0.15],
             'mistral-small-2603' => ['input' => 0.15, 'output' => 0.60, 'cache_read' => 0.015],
@@ -441,7 +485,7 @@ return [
             'codestral-2508' => ['input' => 0.30, 'output' => 0.90, 'cache_read' => 0.03],
             'codestral-embed-2505' => ['input' => 0.15, 'cache_read' => 0.015],
             'mistral-embed-2312' => ['input' => 0.10],
-            'mistral-large-4' => ['input' => 0.68, 'output' => 2.09, 'cache_read' => 0.07],
+            'mistral-large-4' => ['input' => 0.70, 'output' => 2.10, 'cache_read' => 0.07],
         ],
 
         // https://docs.x.ai/developers/models
@@ -465,9 +509,9 @@ return [
 
         // https://console.groq.com/docs/models
         'groq' => [
-            'openai/gpt-oss-120b' => ['input' => 0.15, 'output' => 0.60, 'cache_read' => 0.075],
-            'openai/gpt-oss-20b' => ['input' => 0.075, 'output' => 0.30, 'cache_read' => 0.0375],
-            'openai/gpt-oss-safeguard-20b' => ['input' => 0.075, 'output' => 0.30],
+            'openai/gpt-oss-120b' => ['input' => 0.33, 'output' => 0.71, 'cache_read' => 0.165],
+            'openai/gpt-oss-20b' => ['input' => 0.17, 'output' => 0.36, 'cache_read' => 0.085],
+            'openai/gpt-oss-safeguard-20b' => ['input' => 0.17, 'output' => 0.36, 'cache_read' => 0.085],
             'qwen/qwen3.8-27b' => ['input' => 0.80, 'output' => 4.00],
             'meta-llama/llama-prompt-guard-2-22m' => ['input' => 0.03, 'output' => 0.03],
             'meta-llama/llama-prompt-guard-2-86m' => ['input' => 0.04, 'output' => 0.04],
@@ -523,12 +567,16 @@ return [
             'c4ai-aya-expanse-32b' => ['input' => 0.50, 'output' => 1.50],
             'embed-v5.0-pro' => ['input' => 0.12],
             'embed-v5.0-fast' => ['input' => 0.08],
+            'rerank-v5.0-pro' => ['reranking' => ['basis' => 'input_tokens', 'input' => 0.05]],
+            'rerank-v5.0-fast' => ['reranking' => ['basis' => 'input_tokens', 'input' => 0.02]],
             'rerank-v4.0-pro' => ['reranking' => ['basis' => 'search_units', 'search_unit' => 0.0025]],
             'rerank-v4.0-fast' => ['reranking' => ['basis' => 'search_units', 'search_unit' => 0.002]],
         ],
 
-        // https://jina.ai/embeddings/
+        // https://jina.ai/pricing
         'jina' => [
+            'jina-embeddings-v5.1-omni-small' => ['input' => 0.05],
+            'jina-embeddings-v5.1-omni-nano' => ['input' => 0.05],
             'jina-embeddings-v5-text-small' => ['input' => 0.05],
             'jina-embeddings-v5-text-nano' => ['input' => 0.05],
             'jina-embeddings-v5-omni-small' => ['input' => 0.05],
