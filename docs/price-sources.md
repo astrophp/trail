@@ -1,7 +1,8 @@
 # Default price sources
 
-The v0.3.1 catalogue contains 173 model IDs across ten provider drivers, including 14 reranking
-entries. Official sources were checked on **2026-10-14**. This is a static list of estimates,
+The catalogue contains 213 model IDs across ten provider drivers, including 16 reranking
+entries. Official sources were checked on **2026-12-22**, except for the entries listed under
+[Not re-verified](#not-re-verified). This is a static list of estimates,
 not a provider billing feed. A price entry does not promise that a model is available to your
 account or that every operation it supports is supported by the SDK.
 
@@ -17,23 +18,26 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
   uplifts, cache storage, tool charges, taxes, negotiated discounts and free allowances are excluded.
 - Anthropic cache writes use the five-minute rate. Haiku 5.5 uses the rate for prompts up to
   100,000 tokens; its higher long-context rates are excluded. Mythos models have limited availability.
-- OpenAI uses the short-context Standard column. GPT-5.6 Sol's promotional rate is guaranteed at
-  least through **2026-11-21**. Cyber and Rosalind models require additional access approval.
-- Gemini uses non-audio input rates, including text-only Embedding 2 usage. Argon introductory
-  prices end **2026-11-30**; Flash 3.6/3.8 and Robotics ER 2 introductory prices end **2026-12-31**.
-  The package never changes those rates automatically. Google routes deprecated 3.5 Flash to 3.6
-  Flash and 3.7 Flash to 3.8 Flash, so those IDs use the destination's current rates.
-- Mistral Large 4 uses the currently advertised sale prices. An end date is not published on the
-  checked pricing page. Mistral Embed's model card supplies its rate separately from the main table.
+- OpenAI uses the short-context Standard column. GPT-5.6 Sol's promotional rate has ended;
+  the standard rate applies. Law and Healthcare configurations have promotional rates: GPT-6.3
+  Astra for Law through **2027-03-31**, the others and GPT-6 Rosalind at least through
+  **2026-12-31**. Cyber and Rosalind models require additional access approval.
+- Gemini uses non-audio input rates, including text-only Embedding 2 usage. Flash 3.6/3.8 and Robotics ER 2 introductory prices end **2026-12-31**.
+  Those rates double on **2027-01-01**, also for the IDs routed to them. Google also starts charging
+  cache writes on Gemini 4 models on **2027-01-12**. The package never changes rates automatically.
+  Google routes deprecated 3.5 Flash to 3.6 Flash, 3.7 Flash and 2.5 Pro to 3.8 Flash, 2.5 Flash to
+  3.5 Flash-Lite and 4 Argon to Carbon, so those IDs use the destination's current rates.
+- GLM and DeepSeek models that Mistral hosts use Mistral's own rates. GLM 5.3 Flash is left out
+  because its model ID is not published. Mistral Embed's model card supplies its rate separately from the main table.
 - xAI uses the default US-east cluster's prices in its public model-page data. Other clusters can
   differ. Only explicitly published aliases are included; `grok-build-latest` currently points to
   Grok 4.5, while `grok-code-fast` and `grok-code-fast-1` point to Grok Build 0.1.
-- Groq GPT-OSS cached input receives a 50% discount: 20B's $0.075 input becomes **$0.0375**,
-  without rounding to $0.037. Cache rates for other Groq models are not inferred.
+- Groq GPT-OSS cached input, Safeguard included, receives a 50% discount: 20B's $0.17 input
+  becomes **$0.085**. Cache rates for other Groq models are not inferred.
 - Voyage reranking uses reported processed tokens, including the provider's repeated query-token
   accounting. The advertised example price per request is not a billing unit. Legacy models with
   published rates are retained; their prices do not imply current availability.
-- Cohere reranking prices of $2.00/$2.50 per **1,000 searches** become **$0.002/$0.0025 per reported
+- Cohere Rerank 5 is priced per million tokens. Rerank 4 prices of $2.00/$2.50 per **1,000 searches** become **$0.002/$0.0025 per reported
   search unit**. Trail does not derive search units from document count or split long documents.
   Current Command R pricing applies to its August 2024 version; deprecated `command-r` is the
   March 2024 alias and retains its distinct rate. Command A uses its official launch publication's
@@ -48,6 +52,20 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
 - Exact differently priced snapshots override family-prefix rates: notably GPT-4o May 2024,
   GPT-3.5 Turbo November 2023, and Command R/R+ August 2024. A dated suffix alone does not prove
   a distinct rate. Documented canonical IDs and aliases may share the same rate.
+
+## Not re-verified
+
+The sources no longer publish a rate for these entries, or it could not be read on 2026-12-22. They
+keep the rate verified on 2026-10-14:
+
+- Jina: the token package. Jina Embeddings v5.1 models are not listed for the same reason.
+- Cohere: `rerank-v4.0-pro` and `rerank-v4.0-fast`.
+- Mistral: `mistral-large-2512`, `mistral-medium-3-5` and `codestral-2508`, which are deprecated, and
+  the cached input rates of `mistral-small-2603` and the Ministral models.
+- xAI: `grok-build-0.1`, `grok-code-fast` and `grok-code-fast-1`.
+- OpenAI: `gpt-5.5-cyber`, now listed only as `gpt-5.5-cyber-preview`, and the snapshots
+  `gpt-4o-2024-05-13` and `gpt-3.5-turbo-1106`, which are shut down.
+- Anthropic: `claude-3-5-haiku`.
 
 ## Deliberate exclusions
 
@@ -67,14 +85,14 @@ and other billing bases need separate capture/pricing support and are outside th
 
 | Driver | Model IDs | Official pricing and identity references |
 | --- | ---: | --- |
-| `anthropic` | 20 | [Pricing](https://platform.claude.com/docs/en/about-claude/pricing), [model IDs and deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) |
-| `openai` | 44 | [API pricing](https://developers.openai.com/api/docs/pricing), [GPT-5.6 alias](https://developers.openai.com/api/docs/models/gpt-5.6-sol) |
-| `gemini` | 15 | [Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing), [3.5 routing](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash), [3.7 routing](https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash) |
-| `mistral` | 10 | [Pricing](https://docs.mistral.ai/inference/pricing), [Mistral Embed](https://docs.mistral.ai/models/mistral-embed-23-12), [Large 4](https://docs.mistral.ai/models/mistral-large-4-0) |
+| `anthropic` | 24 | [Pricing](https://platform.claude.com/docs/en/about-claude/pricing), [model IDs and deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) |
+| `openai` | 65 | [API pricing](https://developers.openai.com/api/docs/pricing), [GPT-5.6 alias](https://developers.openai.com/api/docs/models/gpt-5.6-sol) |
+| `gemini` | 22 | [Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing), [3.5 routing](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash), [3.7 routing](https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash), [2.5 and Argon routing](https://ai.google.dev/gemini-api/docs/deprecations) |
+| `mistral` | 16 | [Pricing](https://docs.mistral.ai/inference/pricing), [Mistral Embed](https://docs.mistral.ai/models/mistral-embed-23-12), [Large 4](https://docs.mistral.ai/models/mistral-large-4-0) |
 | `xai` | 15 | [Public models, cluster prices and aliases](https://docs.x.ai/developers/models) |
 | `groq` | 6 | [Supported model prices](https://console.groq.com/docs/models), [cache discount](https://console.groq.com/docs/prompt-caching) |
 | `voyageai` | 32 | [Current and legacy pricing](https://docs.voyageai.com/docs/pricing) |
-| `cohere` | 14 | [Pricing tabs and legacy FAQ](https://cohere.com/pricing), [model IDs](https://docs.cohere.com/v2/docs/models), [Command A publication](https://cohere.com/blog/command-a) |
+| `cohere` | 16 | [Pricing tabs and legacy FAQ](https://cohere.com/pricing), [model IDs](https://docs.cohere.com/v2/docs/models), [Command A publication](https://cohere.com/blog/command-a) |
 | `jina` | 13 | [Embedding pricing](https://jina.ai/embeddings/), [reranking billing](https://jina.ai/reranker/), [model IDs](https://jina.ai/models/), [public storefront product data](https://dash.jina.ai/api/v1/product) |
 | `deepseek` | 4 | [Peak/off-peak rates and routed aliases](https://api-docs.deepseek.com/quick_start/pricing) |
 
@@ -92,20 +110,24 @@ the count; unlisted supported version suffixes continue to resolve through the e
 
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `claude-fable-5-2` | 8 | 40 | 0.2 | 10 | — | — |
 | `claude-fable-5-1` | 10 | 50 | 0.25 | 12.5 | — | — |
 | `claude-fable-5` | 10 | 50 | 1 | 12.5 | — | — |
+| `claude-opus-5-6` | 4 | 20 | 0.2 | 5 | — | — |
 | `claude-opus-5-5` | 4 | 20 | 0.2 | 5 | — | — |
 | `claude-opus-5` | 5 | 25 | 0.5 | 6.25 | — | — |
 | `claude-opus-4-8` | 5 | 25 | 0.5 | 6.25 | — | — |
 | `claude-opus-4-7` | 5 | 25 | 0.5 | 6.25 | — | — |
 | `claude-opus-4-6` | 5 | 25 | 0.5 | 6.25 | — | — |
 | `claude-opus-4-5` | 5 | 25 | 0.5 | 6.25 | — | — |
+| `claude-sonnet-5-6` | 2 | 10 | 0.1 | 2.5 | — | — |
 | `claude-sonnet-5-5` | 2 | 10 | 0.1 | 2.5 | — | — |
 | `claude-sonnet-5` | 2 | 10 | 0.2 | 2.5 | — | — |
 | `claude-sonnet-4-6` | 3 | 15 | 0.3 | 3.75 | — | — |
 | `claude-sonnet-4-5` | 3 | 15 | 0.3 | 3.75 | — | — |
 | `claude-haiku-4-5` | 1 | 5 | 0.1 | 1.25 | — | — |
 | `claude-haiku-5-5` | 0.1 | 0.5 | 0.01 | 0.125 | — | — |
+| `claude-mythos-5-2` | 8 | 40 | 0.2 | 10 | — | — |
 | `claude-mythos-5-1` | 10 | 50 | 0.25 | 12.5 | — | — |
 | `claude-mythos-5` | 10 | 50 | 1 | 12.5 | — | — |
 | `claude-opus-4-1` | 15 | 75 | 1.5 | 18.75 | — | — |
@@ -117,9 +139,13 @@ the count; unlisted supported version suffixes continue to resolve through the e
 
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `gpt-6.3-astra` | 8 | 40 | 0.4 | 10 | — | — |
+| `gpt-6.2-astra` | 8 | 40 | 0.4 | 10 | — | — |
 | `gpt-6-astra` | 10 | 50 | 1 | 12.5 | — | — |
+| `gpt-6.2-sol` | 2 | 10 | 0.1 | 2.5 | — | — |
 | `gpt-6.1-sol` | 2 | 10 | 0.1 | 2.5 | — | — |
 | `gpt-6-sol` | 2 | 10 | 0.2 | 2.5 | — | — |
+| `gpt-6.1-terra` | 1 | 5 | 0.05 | 1.25 | — | — |
 | `gpt-6-luna` | 0.1 | 0.5 | 0.01 | 0.125 | — | — |
 | `gpt-5.6-terra` | 2 | 12 | 0.2 | 2.5 | — | — |
 | `gpt-5.6-luna` | 0.2 | 1.2 | 0.02 | 0.25 | — | — |
@@ -149,23 +175,44 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `text-embedding-3-small` | 0.02 | — | — | — | — | — |
 | `text-embedding-3-large` | 0.13 | — | — | — | — | — |
 | `text-embedding-ada-002` | 0.1 | — | — | — | — | — |
-| `gpt-5.6-sol` | 4 | 20 | 0.4 | 5 | — | — |
+| `gpt-5.6-sol` | 5 | 30 | 0.5 | 6.25 | — | — |
 | `gpt-4o-2024-05-13` | 5 | 15 | — | — | — | — |
 | `o1-pro` | 150 | 600 | — | — | — | — |
 | `gpt-4-turbo-2024-04-09` | 10 | 30 | — | — | — | — |
 | `gpt-4-0613` | 30 | 60 | — | — | — | — |
 | `gpt-3.5-turbo` | 0.5 | 1.5 | — | — | — | — |
 | `gpt-3.5-turbo-1106` | 1 | 2 | — | — | — | — |
-| `gpt-5.6` | 4 | 20 | 0.4 | 5 | — | — |
+| `gpt-5.6` | 5 | 30 | 0.5 | 6.25 | — | — |
+| `chat-latest` | 5 | 30 | 0.5 | — | — | — |
+| `gpt-5.3-codex` | 1.75 | 14 | 0.175 | — | — | — |
+| `gpt-5-search-api` | 1.25 | 10 | 0.125 | — | — | — |
+| `gpt-6.2-cyber` | 40 | 200 | 2 | 50 | — | — |
+| `gpt-6-cyber` | 20 | 100 | 2 | 25 | — | — |
 | `gpt-5.6-cyber` | 12.5 | 75 | 1.25 | 15.625 | — | — |
 | `gpt-5.5-cyber` | 12.5 | 75 | 1.25 | — | — | — |
+| `gpt-5.5-cyber-preview` | 12.5 | 75 | 1.25 | — | — | — |
+| `gpt-6-rosalind` | 10 | 50 | 1 | 12.5 | — | — |
 | `gpt-rosalind-research` | 5 | 25 | 0.5 | — | — | — |
 | `gpt-rosalind-discovery` | 5 | 25 | 0.5 | — | — | — |
+| `gpt-6.3-astra-law` | 8 | 40 | 0.4 | 10 | — | — |
+| `gpt-6.2-astra-law` | 8 | 40 | 0.4 | 10 | — | — |
+| `gpt-6-astra-law` | 10 | 50 | 1 | — | — | — |
+| `gpt-6.3-astra-healthcare` | 8 | 40 | 0.4 | 10 | — | — |
+| `gpt-6.2-astra-healthcare` | 8 | 40 | 0.4 | 10 | — | — |
+| `gpt-6.2-sol-healthcare` | 2 | 10 | 0.1 | 2.5 | — | — |
+| `gpt-6-astra-healthcare` | 10 | 50 | 1 | — | — | — |
+| `gpt-6.1-sol-healthcare` | 2 | 10 | 0.1 | — | — | — |
+| `gpt-6.1-terra-healthcare` | 1 | 5 | 0.05 | 1.25 | — | — |
+| `gpt-6-luna-healthcare` | 0.1 | 0.5 | 0.01 | 0.125 | — | — |
 
 ### gemini
 
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `gemini-4-carbon` | 4 | 20 | 0.2 | — | — | — |
+| `gemini-4-neon` | 3 | 15 | 0.15 | — | — | — |
+| `gemini-4-hydrogen` | 1.5 | 7.5 | 0.075 | — | — | — |
+| `gemini-helium` | 1.5 | 7.5 | 0.075 | — | — | — |
 | `gemini-3.8-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
 | `gemini-3.7-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
 | `gemini-3.6-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
@@ -174,11 +221,14 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `gemini-3.1-flash-lite` | 0.25 | 1.5 | 0.025 | — | — | — |
 | `gemini-3.1-pro-preview` | 2 | 12 | 0.2 | — | — | — |
 | `gemini-3-flash-preview` | 0.5 | 3 | 0.05 | — | — | — |
-| `gemini-2.5-pro` | 1.25 | 10 | 0.125 | — | — | — |
+| `gemini-2.5-pro` | 0.75 | 3.75 | 0.075 | — | — | — |
 | `gemini-2.5-flash` | 0.3 | 2.5 | 0.03 | — | — | — |
 | `gemini-2.5-flash-lite` | 0.1 | 0.4 | 0.01 | — | — | — |
+| `gemini-decision-2` | 0.1 | — | — | — | — | — |
+| `gemini-decision-1` | 0.1 | — | — | — | — | — |
+| `gemini-embedding-001` | 0.15 | — | — | — | — | — |
 | `gemini-embedding-2` | 0.2 | — | — | — | — | — |
-| `gemini-4-argon` | 2 | 10 | 0.1 | — | — | — |
+| `gemini-4-argon` | 4 | 20 | 0.2 | — | — | — |
 | `gemini-3.1-pro-preview-customtools` | 2 | 12 | 0.2 | — | — | — |
 | `gemini-robotics-er-2-preview` | 1 | 5 | 0.1 | — | — | — |
 
@@ -186,6 +236,12 @@ the count; unlisted supported version suffixes continue to resolve through the e
 
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `mistral-large-4-0` | 0.7 | 2.1 | 0.07 | — | — | — |
+| `mistral-5-flash` | 0.21 | 0.6 | 0.025 | — | — | — |
+| `mistral-5-nano` | 0.105 | 0.3 | 0.0125 | — | — | — |
+| `zai-glm-5-4` | 1.4 | 4.4 | 0.18 | — | — | — |
+| `zai-glm-5-3` | 1.4 | 4.4 | 0.14 | — | — | — |
+| `deepseek-v4-1-flash-1017` | 0.3 | 1.2 | 0.007 | — | — | — |
 | `mistral-large-2512` | 0.5 | 1.5 | 0.05 | — | — | — |
 | `mistral-medium-3-5` | 1.5 | 7.5 | 0.15 | — | — | — |
 | `mistral-small-2603` | 0.15 | 0.6 | 0.015 | — | — | — |
@@ -195,7 +251,7 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `codestral-2508` | 0.3 | 0.9 | 0.03 | — | — | — |
 | `codestral-embed-2505` | 0.15 | — | 0.015 | — | — | — |
 | `mistral-embed-2312` | 0.1 | — | — | — | — | — |
-| `mistral-large-4` | 0.68 | 2.09 | 0.07 | — | — | — |
+| `mistral-large-4` | 0.7 | 2.1 | 0.07 | — | — | — |
 
 ### xai
 
@@ -221,9 +277,9 @@ the count; unlisted supported version suffixes continue to resolve through the e
 
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
-| `openai/gpt-oss-120b` | 0.15 | 0.6 | 0.075 | — | — | — |
-| `openai/gpt-oss-20b` | 0.075 | 0.3 | 0.0375 | — | — | — |
-| `openai/gpt-oss-safeguard-20b` | 0.075 | 0.3 | — | — | — | — |
+| `openai/gpt-oss-120b` | 0.33 | 0.71 | 0.165 | — | — | — |
+| `openai/gpt-oss-20b` | 0.17 | 0.36 | 0.085 | — | — | — |
+| `openai/gpt-oss-safeguard-20b` | 0.17 | 0.36 | 0.085 | — | — | — |
 | `qwen/qwen3.8-27b` | 0.8 | 4 | — | — | — | — |
 | `meta-llama/llama-prompt-guard-2-22m` | 0.03 | 0.03 | — | — | — | — |
 | `meta-llama/llama-prompt-guard-2-86m` | 0.04 | 0.04 | — | — | — | — |
@@ -281,6 +337,8 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `c4ai-aya-expanse-32b` | 0.5 | 1.5 | — | — | — | — |
 | `embed-v5.0-pro` | 0.12 | — | — | — | — | — |
 | `embed-v5.0-fast` | 0.08 | — | — | — | — | — |
+| `rerank-v5.0-pro` | — | — | — | — | input_tokens | 0.05 |
+| `rerank-v5.0-fast` | — | — | — | — | input_tokens | 0.02 |
 | `rerank-v4.0-pro` | — | — | — | — | search_units | 0.0025 |
 | `rerank-v4.0-fast` | — | — | — | — | search_units | 0.002 |
 

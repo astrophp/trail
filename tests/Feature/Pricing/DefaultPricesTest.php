@@ -82,7 +82,12 @@ it('estimates the refreshed token rates with cache usage', function (string $pro
     expect(app(CostCalculator::class)->cost($provider, $model, $input, $output, $read, $write))->toEqualWithDelta($expected, 1e-12);
 })->with([
     'Sonnet 5.5 cache hit correction' => ['anthropic', 'claude-sonnet-5-5', 1_000_000, 500_000, 200_000, 100_000, 6.67],
-    'Groq half-price cache hits without premature rounding' => ['groq', 'openai/gpt-oss-20b', 1_000_000, 500_000, 500_000, 0, 0.20625],
+    'Groq half-price cache hits' => ['groq', 'openai/gpt-oss-20b', 1_000_000, 500_000, 500_000, 0, 0.3075],
+    'GPT-5.6 Sol after its promotion' => ['openai', 'gpt-5.6-sol', 1_000_000, 1_000_000, 200_000, 100_000, 34.225],
+    'Fable 5.2' => ['anthropic', 'claude-fable-5-2', 1_000_000, 500_000, 200_000, 100_000, 26.64],
+    'Gemini routed Argon alias' => ['gemini', 'gemini-4-argon', 1_000_000, 1_000_000, 500_000, 0, 22.1],
+    'Gemini routed 2.5 Pro alias' => ['gemini', 'gemini-2.5-pro', 1_000_000, 1_000_000, 0, 0, 4.5],
+    'Mistral Large 4 by its own ID' => ['mistral', 'mistral-large-4-0', 1_000_000, 1_000_000, 0, 0, 2.8],
     'DeepSeek peak estimate' => ['deepseek', 'deepseek-flash', 1_000_000, 1_000_000, 500_000, 0, 1.353],
     'Gemini routed 3.5 alias' => ['gemini', 'gemini-3.5-flash', 1_000_000, 1_000_000, 0, 0, 4.5],
     'Jina base token package' => ['jina', 'jina-embeddings-v4', 1_000_000, 0, 0, 0, 0.05],
@@ -93,6 +98,7 @@ it('prices shipped rerankers with exactly their selected quantities', function (
 })->with([
     'Cohere per search, not per thousand again' => ['cohere', 'rerank-v4.0-pro', 1_000_000, '2.000000', 'search_units', 0.005],
     'Cohere Fast' => ['cohere', 'rerank-v4.0-fast', null, '0.100001', 'search_units', 0.000200002],
+    'Cohere Rerank 5 by tokens' => ['cohere', 'rerank-v5.0-pro', 1_000_000, '2.000000', 'input_tokens', 0.05],
     'Voyage reported tokens' => ['voyageai', 'rerank-3', 1_000_000, '500.000000', 'input_tokens', 0.05],
     'Voyage Lite' => ['voyageai', 'rerank-3-lite', 1_000_000, null, 'input_tokens', 0.02],
     'Jina package tokens' => ['jina', 'jina-reranker-v3.5', 1_000_000, '500.000000', 'input_tokens', 0.05],

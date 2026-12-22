@@ -102,11 +102,12 @@ in the dashboard's price list, where you can set its price.
 
 ### The default prices
 
-`config/trail.php` ships prices for 173 model IDs across ten provider drivers (`anthropic`, `openai`,
-`gemini`, `mistral`, `xai`, `groq`, `voyageai`, `cohere`, `jina`, `deepseek`), including 14 rerankers.
+`config/trail.php` ships prices for 213 model IDs across ten provider drivers (`anthropic`, `openai`,
+`gemini`, `mistral`, `xai`, `groq`, `voyageai`, `cohere`, `jina`, `deepseek`), including 16 rerankers.
 The [source audit](price-sources.md) lists every entry, its rates, official sources and assumptions.
 
-- Official sources were checked on 2026-10-14. Defaults use standard, non-batch base rates.
+- Official sources were checked on 2026-12-22, with a few entries that could not be
+  [verified again](price-sources.md#not-re-verified). Defaults use standard, non-batch base rates.
 - DeepSeek uses peak rates; off-peak calls can cost half as much. Jina uses the USD $50 / one
   billion-token package, equivalent to $0.05 per million reported tokens. Other packages,
   grandfathered purchases, currencies and taxes can change that estimate.

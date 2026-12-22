@@ -38,7 +38,7 @@ set nothing. A key with an environment variable can be set in `.env` without pub
 | `redaction.patterns` | none | 22 patterns | Regular expressions whose matches are replaced inside any string. A list you set replaces the defaults. |
 | `stale_after` | none | `3600` | Seconds after which a run still marked running is treated as abandoned and shown as Incomplete. Values below 60 behave as 60. |
 | `currency` | `TRAIL_CURRENCY` | `'USD'` | The one currency every amount in the install is in, as a three-letter code. Nothing is converted. Set it before Trail records. The prices in `pricing` are US dollars and are used only when this is `USD`. See [Currency](cost.md#currency). |
-| `pricing` | none | 173 model IDs across 10 providers, see [Cost](cost.md) | Token prices in US dollars per million and separate reranking prices by explicit billing basis, keyed by provider driver and model id. Used only when `currency` is `USD`. |
+| `pricing` | none | 213 model IDs across 10 providers, see [Cost](cost.md) | Token prices in US dollars per million and separate reranking prices by explicit billing basis, keyed by provider driver and model id. Used only when `currency` is `USD`. |
 
 ### Notes on single keys
 
