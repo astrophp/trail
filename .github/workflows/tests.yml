@@ -102,6 +102,7 @@ jobs:
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
           composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-progress
+          php -r "require 'vendor/autoload.php'; if (Composer\\InstalledVersions::getPrettyVersion('laravel/ai') !== 'v1.1.0') { exit(1); }"
 
       - name: Pest
         run: vendor/bin/pest
