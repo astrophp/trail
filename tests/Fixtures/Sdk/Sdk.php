@@ -48,6 +48,24 @@ final class Sdk
     }
 
     /**
+     * A streamed step hands over a tool call's input as the model writes it, as a ToolInputStart and
+     * its ToolInputDelta events before the ToolCall. Before 1.4.2 only the ToolCall is handed over.
+     */
+    public static function streamsToolInput(): bool
+    {
+        return self::atLeast('1.4.2');
+    }
+
+    /**
+     * A run resumed after an approval sends the tool results of the paused turn in the order the model
+     * made the calls. Before 1.4.3 the calls that ran before the pause come first, then the approved ones.
+     */
+    public static function ordersResumedToolResultsByCall(): bool
+    {
+        return self::atLeast('1.4.3');
+    }
+
+    /**
      * The installed laravel/ai version, as major.minor.patch.
      */
     public static function version(): string

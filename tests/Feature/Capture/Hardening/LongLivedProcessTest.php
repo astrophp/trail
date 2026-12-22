@@ -153,7 +153,7 @@ it('holds no more than its limit of real standalone embeddings calls that failed
 
 it('holds no more than its limit of real streams that were abandoned', function () {
     for ($i = 0; $i < 300; $i++) {
-        Streams::abandonedAfter(2);
+        Streams::abandonedAt('TextStart');
     }
 
     Replay::say('300 real abandoned streams: held '.json_encode(Replay::held()));

@@ -5,6 +5,7 @@ namespace Astro\Trail\Tests\Fixtures\Capture;
 use Astro\Trail\Tests\Fixtures\Agents\AssistantAgent;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -39,10 +40,29 @@ final class Streams
     }
 
     /**
-     * Start a run that calls one tool and then answers, read $stopAfter events of it and abandon it.
-     * Every reference to the response is dropped when this returns. Returns the invocation id.
+     * Iterate a stream and stop once the consumer received the given event, named by its class, for
+     * the $occurrence-th time. The point is the same whatever else a release of the SDK streams before it.
+     *
+     * @param  iterable<mixed>  $stream
      */
-    public static function abandonedAfter(int $stopAfter): string
+    public static function drainUntil(iterable $stream, string $event, int $occurrence = 1): void
+    {
+        $seen = 0;
+
+        foreach ($stream as $received) {
+            if (class_basename($received) === $event && ++$seen === $occurrence) {
+                return;
+            }
+        }
+
+        throw new RuntimeException("The stream ended after {$seen} [{$event}] events, before number {$occurrence}.");
+    }
+
+    /**
+     * Start a run that calls one tool and then answers, read it until the $occurrence-th $event and
+     * abandon it. Every reference to the response is dropped when this returns. Returns the invocation id.
+     */
+    public static function abandonedAt(string $event, int $occurrence = 1): string
     {
         FakeAnthropic::script([
             FakeAnthropic::toolUse([['id' => 'toolu_1', 'name' => 'lookup', 'input' => ['query' => 'x']]], text: 'Let me look'),
@@ -51,7 +71,7 @@ final class Streams
 
         $stream = (new AssistantAgent([new LookupTool]))->stream('Hi', model: FakeAnthropic::MODEL);
 
-        self::drain($stream, $stopAfter);
+        self::drainUntil($stream, $event, $occurrence);
 
         return $stream->invocationId;
     }

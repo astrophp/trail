@@ -878,7 +878,6 @@ class Recorder
         ]);
 
         $pending = $response->hasPendingApprovals() ? $this->pendingApprovalsCaptured($response) : null;
-        $identity = $run->isRoot() ? Identity::of($event->prompt->agent) : null;
 
         $run->span->status = $status;
         $run->span->endedAt = $now;
@@ -904,10 +903,7 @@ class Recorder
         $run->buffer->responseExcerpt = $this->excerpt(is_array($output->value) ? ($output->value['text'] ?? null) : null);
 
         // The conversation of a new run only exists by now; the response and the agent both report it.
-        if ($identity !== null) {
-            $this->learnIdentity($run->buffer, $identity);
-        }
-
+        $this->learnIdentity($run->buffer, Identity::of($event->prompt->agent));
         $this->learnIdentity($run->buffer, Identity::ofResponse($response));
 
         $run->buffer->status = $status;

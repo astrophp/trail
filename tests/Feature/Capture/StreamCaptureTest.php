@@ -237,9 +237,9 @@ describe('a streamed run that fails', function () {
 });
 
 describe('a stream the consumer abandons', function () {
-    // The stop points of the SDK's own abandoned-stream test: events handed to the consumer before it stopped.
-    it('is flushed as running with exactly the spans seen so far', function (int $stopAfter, array $spans) {
-        $id = Streams::abandonedAfter($stopAfter);
+    // The stop points of the SDK's own abandoned-stream test: the event the consumer stopped at, and which one of its kind.
+    it('is flushed as running with exactly the spans seen so far', function (string $event, int $occurrence, array $spans) {
+        $id = Streams::abandonedAt($event, $occurrence);
         gc_collect_cycles();
 
         Trail::flush();
@@ -258,12 +258,12 @@ describe('a stream the consumer abandons', function () {
 
         expect($queries)->toBe(0);
     })->with([
-        'before the first step completes' => [2, [['agent', 'running'], ['step', 'running']]],
-        'in the middle of the first step text' => [4, [['agent', 'running'], ['step', 'running']]],
-        'right after the tool ran' => [8, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed']]],
-        'as the second step starts' => [9, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'running']]],
-        'after the last text of the final step' => [13, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'running']]],
-        'on the final StreamEnd' => [14, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'completed']]],
+        'before the first step completes' => ['TextStart', 1, [['agent', 'running'], ['step', 'running']]],
+        'in the middle of the first step text' => ['TextDelta', 2, [['agent', 'running'], ['step', 'running']]],
+        'right after the tool ran' => ['ToolResult', 1, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed']]],
+        'as the second step starts' => ['StreamStart', 2, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'running']]],
+        'after the last text of the final step' => ['TextEnd', 2, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'running']]],
+        'on the final StreamEnd' => ['StreamEnd', 1, [['agent', 'running'], ['step', 'completed'], ['tool', 'completed'], ['step', 'completed']]],
     ]);
 
     it('closes the abandoned attempt\'s open spans as incomplete when the same stream is iterated again', function () {
@@ -277,7 +277,7 @@ describe('a stream the consumer abandons', function () {
         $stream = (new AssistantAgent([new LookupTool]))->stream('Hi');
 
         // Stopped as the second step starts: that step is open.
-        Streams::drain($stream, 9);
+        Streams::drainUntil($stream, 'StreamStart', 2);
         Streams::drain($stream);
 
         $run = ($this->stored)();
