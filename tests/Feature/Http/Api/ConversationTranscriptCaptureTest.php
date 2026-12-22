@@ -498,9 +498,10 @@ describe('approvals', function () {
     });
 
     it('settles every call with a wildcard, linking the approved tool and giving the other call of the first turn its own span', function () {
+        // The gated call is last, so its result is not in the place of the only tool span of the second turn.
         FakeAnthropic::script([FakeAnthropic::toolUse([
-            ['id' => 'toolu_1', 'name' => 'delete_records', 'input' => ['table' => 'users']],
             ['id' => 'toolu_2', 'name' => 'lookup', 'input' => ['query' => 'laravel']],
+            ['id' => 'toolu_1', 'name' => 'delete_records', 'input' => ['table' => 'users']],
         ])]);
         $paused = Approvals::agent([new ApprovalTool, new LookupTool], $this->user)->prompt('Do both', model: FakeAnthropic::MODEL);
         $conversation = $paused->conversationId;
@@ -513,7 +514,7 @@ describe('approvals', function () {
         $approved = array_values(array_filter($spans, fn (array $span): bool => $span['type'] === 'tool'))[0];
 
         // The first turn ran the ordinary tool itself, and holds the gated one back.
-        expect(captureLinks($first['messages'][1]))->toBe(['awaiting_approval', 'linked'])
+        expect(captureLinks($first['messages'][1]))->toBe(['linked', 'awaiting_approval'])
             ->and($second['detail']['resolved_tool_call_ids'])->toBe(['toolu_1'])
             ->and(array_column($second['messages'][0]['tool_results'], 'span_id', 'id'))->toBe(['toolu_2' => null, 'toolu_1' => $approved['id']])
             ->and(array_column($spans, 'type'))->toBe(['agent', 'tool', 'step']);

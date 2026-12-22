@@ -518,7 +518,7 @@ it('writes the oldest finished trace without a flush once a process holds more t
 
     // Run "A" is a stream its consumer abandoned, so it stays open while two runs finish: three
     // traces are held, one more than the limit allows.
-    $open = Streams::abandonedAfter(2);
+    $open = Streams::abandonedAt('TextStart');
 
     AssistantAgent::fake(['B done', 'C done']);
     (new AssistantAgent)->prompt('B');

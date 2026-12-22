@@ -186,7 +186,7 @@ it('counts a failed tool and a tool a sub-agent called with the run\'s own', fun
 });
 
 it('leaves a step that is still running open', function () {
-    $id = Streams::abandonedAfter(2);
+    $id = Streams::abandonedAt('TextStart');
     Trail::flush();
 
     $step = collect((new DatabaseStoreProbe)->spans($id))->firstWhere('type', 'step');
@@ -196,7 +196,7 @@ it('leaves a step that is still running open', function () {
 });
 
 it('closes the open step of an abandoned run when the run is swept, and keeps the same rows', function () {
-    $id = Streams::abandonedAfter(2);
+    $id = Streams::abandonedAt('TextStart');
     Trail::flush();
 
     $before = Summaries::models($id);

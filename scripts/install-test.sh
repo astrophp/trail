@@ -171,6 +171,9 @@ composer config repositories.trail --json "{\"type\":\"path\",\"url\":\"$PKG\",\
 
 step "Require $PACKAGE from the archive"
 if [ "$LOWEST" = 1 ]; then
+    # Composer does not install a release with a known advisory. PKSA-q4kk-fdbg-szk2 covers laravel/ai
+    # up to 1.2.3, which holds the floor, so this application, and only it, lets that one advisory through.
+    composer config policy.advisories.ignore-id PKSA-q4kk-fdbg-szk2
     quiet "composer require $PACKAGE failed" composer require "$PACKAGE:@dev" --no-update --no-ansi
     quiet "composer update --prefer-lowest --prefer-stable failed (a floor that does not resolve or install is a finding, not something to patch here)" \
         composer update --prefer-lowest --prefer-stable --no-progress --no-ansi
