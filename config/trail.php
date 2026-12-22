@@ -328,8 +328,8 @@ return [
     |
     | Verified against official sources on 2026-12-22. See docs/price-sources.md
     | for all entries, sources, aliases, exceptions and unverified rates. Defaults use standard,
-    | non-batch base rates; DeepSeek uses peak rates and Jina the USD 50 / 1B
-    | token package. They exclude long-context, regional and service-tier
+    | non-batch base rates; DeepSeek uses peak rates and Jina its per-model
+    | list prices. They exclude long-context, regional and service-tier
     | surcharges, cache storage fees and Anthropic's one-hour cache writes
     | (the five-minute rate is used). Gemini rates use non-audio input prices.
     | Some introductory prices have an announced end date; this static table
@@ -470,6 +470,12 @@ return [
             'zai-glm-5-4' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.18],
             'zai-glm-5-3' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.14],
             'deepseek-v4-1-flash-1017' => ['input' => 0.30, 'output' => 1.20, 'cache_read' => 0.007],
+            'mistral-large-latest' => ['input' => 0.70, 'output' => 2.10, 'cache_read' => 0.07],
+            'mistral-5-0-flash' => ['input' => 0.21, 'output' => 0.60, 'cache_read' => 0.025],
+            'mistral-5-0-nano' => ['input' => 0.105, 'output' => 0.30, 'cache_read' => 0.0125],
+            'zai-glm-5' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.14],
+            'zai-glm-latest' => ['input' => 1.40, 'output' => 4.40, 'cache_read' => 0.14],
+            'zai-glm-5-3-flash' => ['input' => 0.15, 'output' => 0.50, 'cache_read' => 0.03],
             'mistral-large-2512' => ['input' => 0.50, 'output' => 1.50, 'cache_read' => 0.05],
             'mistral-medium-3-5' => ['input' => 1.50, 'output' => 7.50, 'cache_read' => 0.15],
             'mistral-small-2603' => ['input' => 0.15, 'output' => 0.60, 'cache_read' => 0.015],
@@ -567,12 +573,14 @@ return [
             'rerank-v4.0-fast' => ['reranking' => ['basis' => 'search_units', 'search_unit' => 0.002]],
         ],
 
-        // https://jina.ai/embeddings/
+        // https://api.jina.ai/v1/models
         'jina' => [
+            'jina-embeddings-v5.1-omni-small' => ['input' => 0.05],
+            'jina-embeddings-v5.1-omni-nano' => ['input' => 0.02],
             'jina-embeddings-v5-text-small' => ['input' => 0.05],
-            'jina-embeddings-v5-text-nano' => ['input' => 0.05],
+            'jina-embeddings-v5-text-nano' => ['input' => 0.02],
             'jina-embeddings-v5-omni-small' => ['input' => 0.05],
-            'jina-embeddings-v5-omni-nano' => ['input' => 0.05],
+            'jina-embeddings-v5-omni-nano' => ['input' => 0.02],
             'jina-embeddings-v4' => ['input' => 0.05],
             'jina-embeddings-v3' => ['input' => 0.05],
             'jina-code-embeddings-0.5b' => ['input' => 0.05],

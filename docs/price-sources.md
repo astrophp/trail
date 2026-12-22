@@ -1,6 +1,6 @@
 # Default price sources
 
-The catalogue contains 213 model IDs across ten provider drivers, including 16 reranking
+The catalogue contains 221 model IDs across ten provider drivers, including 16 reranking
 entries. Official sources were checked on **2026-12-22**, except for the entries listed under
 [Not re-verified](#not-re-verified). This is a static list of estimates,
 not a provider billing feed. A price entry does not promise that a model is available to your
@@ -27,8 +27,8 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
   cache writes on Gemini 4 models on **2027-01-12**. The package never changes rates automatically.
   Google routes deprecated 3.5 Flash to 3.6 Flash, 3.7 Flash and 2.5 Pro to 3.8 Flash, 2.5 Flash to
   3.5 Flash-Lite and 4 Argon to Carbon, so those IDs use the destination's current rates.
-- GLM and DeepSeek models that Mistral hosts use Mistral's own rates. GLM 5.3 Flash is left out
-  because its model ID is not published. Mistral Embed's model card supplies its rate separately from the main table.
+- GLM and DeepSeek models that Mistral hosts use Mistral's own rates. `mistral-large-latest`,
+  `zai-glm-5` and `zai-glm-latest` have the rates of the models they point to now. Mistral Embed's model card supplies its rate separately from the main table.
 - xAI uses the default US-east cluster's prices in its public model-page data. Other clusters can
   differ. Only explicitly published aliases are included; `grok-build-latest` currently points to
   Grok 4.5, while `grok-code-fast` and `grok-code-fast-1` point to Grok Build 0.1.
@@ -42,10 +42,9 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
   Current Command R pricing applies to its August 2024 version; deprecated `command-r` is the
   March 2024 alias and retains its distinct rate. Command A uses its official launch publication's
   $2.50/$10 rate, rather than inferring a price from Command A+.
-- Jina's public storefront currently selects a **USD $50 / 1,000,000,000-token package**, equivalent
-  to **$0.05 per million**. This is the base package assumption, not a universal list rate. Its
-  USD $500 / 11-billion-token package, older purchases, currency and taxes differ. Embedding and
-  reranking calls use the SDK's reported total tokens; token allowances are not treated as free.
+- Jina uses the list price per model that its public models endpoint returns. Token packages can cost
+  less or more per token, and currency and taxes differ. Embedding and reranking calls use the SDK's
+  reported total tokens; token allowances are not treated as free.
 - DeepSeek uses **peak** rates. Off-peak prices are half those rates; the static table does not
   interpret UTC schedules or Chinese public holidays. Its retired V4 Flash IDs are documented
   aliases for the current Flash service, not independent historical price entries.
@@ -58,10 +57,9 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
 The sources no longer publish a rate for these entries, or it could not be read on 2026-12-22. They
 keep the rate verified on 2026-10-14:
 
-- Jina: the token package. Jina Embeddings v5.1 models are not listed for the same reason.
 - Cohere: `rerank-v4.0-pro` and `rerank-v4.0-fast`.
 - Mistral: `mistral-large-2512`, `mistral-medium-3-5` and `codestral-2508`, which are deprecated, and
-  the cached input rates of `mistral-small-2603` and the Ministral models.
+  the cached input rates of `mistral-small-2603`, `codestral-embed-2505` and the Ministral models.
 - xAI: `grok-build-0.1`, `grok-code-fast` and `grok-code-fast-1`.
 - OpenAI: `gpt-5.5-cyber`, now listed only as `gpt-5.5-cyber-preview`, and the snapshots
   `gpt-4o-2024-05-13` and `gpt-3.5-turbo-1106`, which are shut down.
@@ -88,18 +86,19 @@ and other billing bases need separate capture/pricing support and are outside th
 | `anthropic` | 24 | [Pricing](https://platform.claude.com/docs/en/about-claude/pricing), [model IDs and deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) |
 | `openai` | 65 | [API pricing](https://developers.openai.com/api/docs/pricing), [GPT-5.6 alias](https://developers.openai.com/api/docs/models/gpt-5.6-sol) |
 | `gemini` | 22 | [Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing), [3.5 routing](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash), [3.7 routing](https://ai.google.dev/gemini-api/docs/models/gemini-3.7-flash), [2.5 and Argon routing](https://ai.google.dev/gemini-api/docs/deprecations) |
-| `mistral` | 16 | [Pricing](https://docs.mistral.ai/inference/pricing), [Mistral Embed](https://docs.mistral.ai/models/mistral-embed-23-12), [Large 4](https://docs.mistral.ai/models/mistral-large-4-0) |
+| `mistral` | 22 | [Pricing](https://docs.mistral.ai/inference/pricing), [Mistral Embed](https://docs.mistral.ai/models/mistral-embed-23-12), [Large 4](https://docs.mistral.ai/models/mistral-large-4-0) |
 | `xai` | 15 | [Public models, cluster prices and aliases](https://docs.x.ai/developers/models) |
 | `groq` | 6 | [Supported model prices](https://console.groq.com/docs/models), [cache discount](https://console.groq.com/docs/prompt-caching) |
 | `voyageai` | 32 | [Current and legacy pricing](https://docs.voyageai.com/docs/pricing) |
 | `cohere` | 16 | [Pricing tabs and legacy FAQ](https://cohere.com/pricing), [model IDs](https://docs.cohere.com/v2/docs/models), [Command A publication](https://cohere.com/blog/command-a) |
-| `jina` | 13 | [Embedding pricing](https://jina.ai/embeddings/), [reranking billing](https://jina.ai/reranker/), [model IDs](https://jina.ai/models/), [public storefront product data](https://dash.jina.ai/api/v1/product) |
+| `jina` | 15 | [Embedding pricing](https://jina.ai/embeddings/), [reranking billing](https://jina.ai/reranker/), [model IDs](https://jina.ai/models/), [list price per model](https://api.jina.ai/v1/models) |
 | `deepseek` | 4 | [Peak/off-peak rates and routed aliases](https://api-docs.deepseek.com/quick_start/pricing) |
 
 The Cohere unit prices appear after choosing the Generative models or Advanced retrieval models
-tab. The xAI page embeds cluster-specific public model data. Jina's pricing page selects current
-packages from its public product catalogue; the endpoint also contains legacy packages, so merely
-choosing the cheapest returned product would not reproduce the storefront's current offer.
+tab. The xAI page embeds cluster-specific public model data. Mistral publishes a
+machine-readable page per model with its API IDs and rates, for example
+[GLM 5.3 Flash](https://docs.mistral.ai/llms/models/zai-glm-5-3-flash/llms.txt). Rates of older OpenAI
+models that left the main pricing page come from their own model pages.
 
 ## Full configured rates
 
@@ -242,6 +241,12 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `zai-glm-5-4` | 1.4 | 4.4 | 0.18 | — | — | — |
 | `zai-glm-5-3` | 1.4 | 4.4 | 0.14 | — | — | — |
 | `deepseek-v4-1-flash-1017` | 0.3 | 1.2 | 0.007 | — | — | — |
+| `mistral-large-latest` | 0.7 | 2.1 | 0.07 | — | — | — |
+| `mistral-5-0-flash` | 0.21 | 0.6 | 0.025 | — | — | — |
+| `mistral-5-0-nano` | 0.105 | 0.3 | 0.0125 | — | — | — |
+| `zai-glm-5` | 1.4 | 4.4 | 0.14 | — | — | — |
+| `zai-glm-latest` | 1.4 | 4.4 | 0.14 | — | — | — |
+| `zai-glm-5-3-flash` | 0.15 | 0.5 | 0.03 | — | — | — |
 | `mistral-large-2512` | 0.5 | 1.5 | 0.05 | — | — | — |
 | `mistral-medium-3-5` | 1.5 | 7.5 | 0.15 | — | — | — |
 | `mistral-small-2603` | 0.15 | 0.6 | 0.015 | — | — | — |
@@ -346,10 +351,12 @@ the count; unlisted supported version suffixes continue to resolve through the e
 
 | Model ID | Input | Output | Cache read | Cache write | Reranking basis | Reranking rate |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `jina-embeddings-v5.1-omni-small` | 0.05 | — | — | — | — | — |
+| `jina-embeddings-v5.1-omni-nano` | 0.02 | — | — | — | — | — |
 | `jina-embeddings-v5-text-small` | 0.05 | — | — | — | — | — |
-| `jina-embeddings-v5-text-nano` | 0.05 | — | — | — | — | — |
+| `jina-embeddings-v5-text-nano` | 0.02 | — | — | — | — | — |
 | `jina-embeddings-v5-omni-small` | 0.05 | — | — | — | — | — |
-| `jina-embeddings-v5-omni-nano` | 0.05 | — | — | — | — | — |
+| `jina-embeddings-v5-omni-nano` | 0.02 | — | — | — | — | — |
 | `jina-embeddings-v4` | 0.05 | — | — | — | — | — |
 | `jina-embeddings-v3` | 0.05 | — | — | — | — | — |
 | `jina-code-embeddings-0.5b` | 0.05 | — | — | — | — | — |
