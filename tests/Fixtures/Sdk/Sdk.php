@@ -75,6 +75,14 @@ final class Sdk
     }
 
     /**
+     * The laravel-cloud and open-responses provider drivers exist. They arrived in 1.5.0.
+     */
+    public static function hasGatewayProviders(): bool
+    {
+        return self::atLeast('1.5.0');
+    }
+
+    /**
      * A stream that closes before its finish event fails its step with every provider. Before 1.6.0
      * an Anthropic step completes with what arrived.
      */

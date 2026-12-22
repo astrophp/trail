@@ -13,6 +13,7 @@ use Astro\Trail\Tests\Fixtures\Tools\ApprovalTool;
 use Astro\Trail\Tests\Fixtures\Tools\CallbackTool;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
 use Illuminate\Http\Client\RequestException;
+use Laravel\Ai\Ai;
 use Laravel\Ai\Approvals\Decision;
 use Laravel\Ai\Events\AgentFailed;
 use Laravel\Ai\Events\PromptingAgent;
@@ -145,3 +146,13 @@ it('says whether a stream that closes before its finish event fails its step', f
         ? 'completed a stream that was cut short'
         : 'raised '.$failure::class.' for a stream that was cut short'));
 });
+
+it('says whether the laravel-cloud and open-responses drivers exist', function (string $driver) {
+    config(['ai.providers.gateway' => ['driver' => $driver, 'key' => 'test-key', 'url' => 'https://gateway.test']]);
+
+    $failure = Failures::outcome(fn () => Ai::textProvider('gateway'));
+
+    expect($failure === null)->toBe(Sdk::hasGatewayProviders(), sdkFlagDisagrees('hasGatewayProviders', $failure === null
+        ? "has the {$driver} driver"
+        : "raised {$failure->getMessage()}"));
+})->with(['laravel-cloud', 'open-responses']);

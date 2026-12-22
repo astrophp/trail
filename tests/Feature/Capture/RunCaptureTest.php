@@ -7,9 +7,11 @@ use Astro\Trail\Tests\Fixtures\Agents\StructuredAgent;
 use Astro\Trail\Tests\Fixtures\Capture\Captured;
 use Astro\Trail\Tests\Fixtures\Capture\Steps;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
+use Astro\Trail\Tests\Fixtures\Sdk\Sdk;
 use Astro\Trail\Tests\Fixtures\Storage\DatabaseStoreProbe;
 use Astro\Trail\Tests\Fixtures\Tools\CallbackTool;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
+use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Events\StepCompleted;
 use Laravel\Ai\Events\ToolInvoked;
 use Laravel\Ai\Middleware\Stop;
@@ -53,6 +55,37 @@ it('stores a run without tools as one trace with an agent span and one step', fu
         ]),
     ]);
 });
+
+it('stores a run through a gateway provider under the driver and the model it was asked for, and prices it by them', function (string $driver, string $model, array $response) {
+    config([
+        'ai.providers.gateway' => ['driver' => $driver, 'key' => 'test-key', 'url' => 'https://gateway.test'],
+        "trail.pricing.{$driver}" => [$model => ['input' => 3.0, 'output' => 15.0]],
+    ]);
+    Http::fake(['gateway.test/*' => Http::response($response + ['id' => 'resp_1', 'usage' => ['input_tokens' => 100, 'output_tokens' => 20]])]);
+
+    $run = (new AssistantAgent)->prompt('Hi', provider: 'gateway', model: $model);
+    Trail::flush();
+
+    $stored = Captured::read($run->invocationId);
+
+    // 100 x 3 + 20 x 15 per million tokens. The provider is the driver, not the name of the connection.
+    expect($stored->trace())->toMatchArray(['provider' => $driver, 'model' => $model, 'input_tokens' => 100, 'output_tokens' => 20, 'cost' => '0.0006000000'])
+        ->and($stored->spans()[1])->toMatchArray(['provider' => $driver, 'model' => $model, 'responding_model' => $model, 'cost' => '0.0006000000']);
+})->with([
+    'Open Responses' => ['open-responses', 'acme/large', [
+        'model' => 'acme/large', 'status' => 'completed',
+        'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => 'Hello']]]],
+    ]],
+    // The gateway answers with the id of the model behind it; the SDK reports the one that was asked for.
+    'a Claude model on Laravel Cloud' => ['laravel-cloud', 'anthropic/claude-sonnet-5-5', [
+        'type' => 'message', 'role' => 'assistant', 'model' => 'upstream-model-id', 'stop_reason' => 'end_turn',
+        'content' => [['type' => 'text', 'text' => 'Hello']],
+    ]],
+    'another model on Laravel Cloud' => ['laravel-cloud', 'openai/gpt-5-4', [
+        'model' => 'openai/gpt-5-4', 'status' => 'completed',
+        'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => 'Hello']]]],
+    ]],
+])->skip(fn () => ! Sdk::hasGatewayProviders(), 'The laravel-cloud and open-responses drivers arrived in SDK 1.5.0.');
 
 it('stores a tool as a child of the agent span, with its arguments and result', function () {
     AssistantAgent::fake([new ToolCall('call_1', 'lookup', ['query' => 'laravel']), 'Done']);

@@ -4,12 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Every Monday, so that a new laravel/ai release that breaks the suite is noticed without a push.
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
 
+# The event is part of the group so that the weekly run does not cancel a push to main: a release needs that run.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -68,6 +72,11 @@ jobs:
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
           composer update --prefer-dist --no-interaction --no-progress
 
+      # Composer settles for an older release when it cannot install the newest one.
+      - name: Check that the newest laravel/ai 1.x was installed
+        if: github.event_name == 'schedule'
+        run: composer outdated laravel/ai --minor-only --strict
+
       - name: Pest
         run: vendor/bin/pest
 
@@ -113,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ['1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1']
+        sdk: ['1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.4.3', '1.5.0', '1.6.0', '1.7.0']
         laravel: ['12.*', '13.*']
         include:
           - laravel: '12.*'
