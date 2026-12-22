@@ -3,12 +3,17 @@
 use Astro\Trail\Tests\Fixtures\Agents\AssistantAgent;
 use Astro\Trail\Tests\Fixtures\Agents\RememberingAgent;
 use Astro\Trail\Tests\Fixtures\Agents\ResearcherAgent;
+use Astro\Trail\Tests\Fixtures\Capture\Approvals;
 use Astro\Trail\Tests\Fixtures\Capture\Failures;
+use Astro\Trail\Tests\Fixtures\Capture\Streams;
 use Astro\Trail\Tests\Fixtures\Conversations\ConversationParticipant;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
 use Astro\Trail\Tests\Fixtures\Sdk\Sdk;
+use Astro\Trail\Tests\Fixtures\Tools\ApprovalTool;
 use Astro\Trail\Tests\Fixtures\Tools\CallbackTool;
+use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
 use Illuminate\Http\Client\RequestException;
+use Laravel\Ai\Approvals\Decision;
 use Laravel\Ai\Events\AgentFailed;
 use Laravel\Ai\Events\PromptingAgent;
 use Laravel\Ai\Events\ToolFailed;
@@ -82,4 +87,38 @@ it('says whether a 401 raises InvalidApiKeyException', function () {
     expect($thrown)->toBeInstanceOf(RequestException::class)
         ->and($thrown::class === 'Laravel\\Ai\\Exceptions\\InvalidApiKeyException')
         ->toBe(Sdk::raisesInvalidApiKey(), sdkFlagDisagrees('raisesInvalidApiKey', 'raised '.$thrown::class.' for a 401'));
+});
+
+it('says whether a streamed step hands over the input of a tool call as it is written', function () {
+    FakeAnthropic::script([
+        FakeAnthropic::toolUse([['id' => 'toolu_1', 'name' => 'lookup', 'input' => ['query' => 'x']]]),
+        FakeAnthropic::text('ok'),
+    ]);
+
+    [$received] = Streams::drain((new AssistantAgent([new LookupTool]))->stream('Hi'));
+
+    $beforeCall = array_slice($received, 0, array_search('ToolCall', $received, true));
+    $streamed = $beforeCall === ['StreamStart', 'ToolInputStart', 'ToolInputDelta'];
+
+    expect($streamed)->toBe(Sdk::streamsToolInput(), sdkFlagDisagrees('streamsToolInput', 'handed over ['.implode(', ', $beforeCall).'] before the ToolCall'));
+});
+
+it('says whether a resumed run sends the tool results in the order of the calls', function () {
+    $this->migrateSdkTables();
+    $user = new ConversationParticipant;
+
+    // The gated call comes first, so the call that runs before the pause is the second one.
+    FakeAnthropic::script([FakeAnthropic::toolUse([
+        ['id' => 'toolu_1', 'name' => 'delete_records', 'input' => ['table' => 'users']],
+        ['id' => 'toolu_2', 'name' => 'lookup', 'input' => ['query' => 'x']],
+    ])]);
+    $paused = Approvals::agent([new ApprovalTool, new LookupTool], $user)->prompt('Do both');
+
+    $anthropic = FakeAnthropic::script([FakeAnthropic::text('Done')]);
+    Approvals::agent([new ApprovalTool, new LookupTool], $user, $paused->conversationId)->prompt(Decision::approveAll());
+
+    $sent = array_column(last($anthropic->requests()[0]['messages'])['content'], 'tool_use_id');
+
+    expect($sent)->toEqualCanonicalizing(['toolu_1', 'toolu_2'])
+        ->and($sent === ['toolu_1', 'toolu_2'])->toBe(Sdk::ordersResumedToolResultsByCall(), sdkFlagDisagrees('ordersResumedToolResultsByCall', 'sent the results as ['.implode(', ', $sent).']'));
 });

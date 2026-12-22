@@ -512,10 +512,14 @@ describe('approvals', function () {
         $spans = $this->getJson('/trail/api/traces/'.$resumed->invocationId)->json('data.spans');
         $approved = array_values(array_filter($spans, fn (array $span): bool => $span['type'] === 'tool'))[0];
 
+        $results = Sdk::ordersResumedToolResultsByCall()
+            ? ['toolu_1' => $approved['id'], 'toolu_2' => null]
+            : ['toolu_2' => null, 'toolu_1' => $approved['id']];
+
         // The first turn ran the ordinary tool itself, and holds the gated one back.
         expect(captureLinks($first['messages'][1]))->toBe(['awaiting_approval', 'linked'])
             ->and($second['detail']['resolved_tool_call_ids'])->toBe(['toolu_1'])
-            ->and(array_column($second['messages'][0]['tool_results'], 'span_id', 'id'))->toBe(['toolu_2' => null, 'toolu_1' => $approved['id']])
+            ->and(array_column($second['messages'][0]['tool_results'], 'span_id', 'id'))->toBe($results)
             ->and(array_column($spans, 'type'))->toBe(['agent', 'tool', 'step']);
     });
 

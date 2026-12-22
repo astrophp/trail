@@ -180,7 +180,7 @@ it('loses only the trace that fails to store when several are flushed together',
     $this->app->instance(TraceStore::class, new FailsFirstStore($real));
 
     // Run "A" is a stream its consumer abandoned, so it is still in flight when run "B" finishes.
-    $open = Streams::abandonedAfter(2);
+    $open = Streams::abandonedAt('TextStart');
     AssistantAgent::fake(['B done']);
     $finished = (new AssistantAgent)->prompt('B')->invocationId;
 

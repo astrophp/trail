@@ -408,8 +408,8 @@ describe('a sub-agent the recorder cannot attach', function () {
 });
 
 describe('a streamed parent abandoned while its sub-agent is running', function () {
-    // Events the consumer receives: 1-7 are the parent's first step, 8-11 the sub-agent's progress as
-    // preliminary tool results. Stopping after 9 leaves the sub-agent's first step open.
+    // After the parent's first step the consumer receives the sub-agent's progress as preliminary tool
+    // results. Stopping at the second one leaves the sub-agent's first step open.
     beforeEach(function () {
         $this->abandonedScript = fn (array $more = []) => FakeAnthropic::script([
             FakeAnthropic::toolUse([['id' => 'toolu_1', 'name' => 'ResearcherAgent', 'input' => ['task' => 'Dig']]], text: 'Let me look'),
@@ -422,7 +422,7 @@ describe('a streamed parent abandoned while its sub-agent is running', function 
         ($this->abandonedScript)();
 
         $stream = (new AssistantAgent([new ResearcherAgent]))->stream('Hi');
-        Streams::drain($stream, 9);
+        Streams::drainUntil($stream, 'ToolResult', 2);
 
         $run = ($this->stored)();
 
@@ -454,7 +454,7 @@ describe('a streamed parent abandoned while its sub-agent is running', function 
         ]);
 
         $stream = (new AssistantAgent([new ResearcherAgent]))->stream('Hi');
-        Streams::drain($stream, 9);
+        Streams::drainUntil($stream, 'ToolResult', 2);
 
         [$parentId, $oldChildId] = $this->sdk->invocationIds();
         $childStart = $this->sdk->of(StartingStep::class)[1]->event;
