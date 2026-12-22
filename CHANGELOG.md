@@ -4,6 +4,38 @@ All notable changes to Trail are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Trail follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.2.0 - 2026-12-22
+
+### Added
+
+- Laravel AI SDK 1.4.2, 1.4.3, 1.5.0, 1.6.0 and 1.7.0 are supported and tested. SDK 1.1.0 and newer
+  keep working. See [what changes with each version](docs/installation.md#laravelai-versions).
+- The tokens and cost of a stream that fails part way. From SDK 1.4.3 a failed step keeps the usage
+  the provider reported before the failure, counted once in the run and its summaries. It is the
+  provider's last count, so the real cost can be higher. See
+  [Known limits](docs/limits.md#usage-of-a-stream-that-failed).
+- Prices for 48 more model IDs, 221 in total, among them Claude Fable 5.2, Opus 5.6 and Sonnet 5.6,
+  GPT-6.1 Terra, GPT-6.2 and GPT-6.3, Gemini Carbon, Neon, Hydrogen and Helium, Mistral 5, and
+  Cohere Rerank 5. The [source audit](docs/price-sources.md) lists them all.
+
+### Changed
+
+- Default prices that providers have changed: `gemini-4-argon`, `gemini-2.5-pro`, `gpt-5.6-sol`,
+  `gpt-5.6`, `mistral-large-4` and the three GPT-OSS models on Groq. Rates that could not be
+  confirmed again are listed in the source audit.
+- The usage item of a trace's capture coverage counts a failed step that reported usage.
+
+### Upgrade
+
+- No migration and no configuration change is needed. Restart long-lived processes.
+- If you published `config/trail.php` with its `pricing` array, merge the new prices into your copy:
+  a published array replaces the package's table. Recorded costs do not change.
+- The prices of Gemini 3.8 Flash, 3.6 Flash and Robotics ER 2, and of the older IDs Google routes to
+  the two Flash models, double on 2027-01-01. This release has the prices valid until then. Update
+  Trail or set those prices in the dashboard on that day.
+- Upgrade `laravel/ai` if you use 1.2.3 or older: those versions download remote attachments with no
+  size limit ([GHSA-5f33-rwrf-x7hf](https://github.com/laravel/ai/security/advisories/GHSA-5f33-rwrf-x7hf)).
+
 ## v1.1.0 - 2026-11-24
 
 ### Added
