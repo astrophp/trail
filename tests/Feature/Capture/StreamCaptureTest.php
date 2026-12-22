@@ -290,15 +290,18 @@ describe('a stream that fails after the provider reported usage', function () {
             ->and(Captured::pick($run->spans(), Failures::SPAN)[1])->toBe(Failures::span('step', 1, 0, 'failed', $this->failure));
     })->skip(fn () => Sdk::reportsUsageOfFailedSteps(), 'From SDK 1.4.3 a failed step reports the usage of its stream.');
 
-    it('stores usage that is all zero as unknown, not as free', function () {
-        FakeAnthropic::script([FakeAnthropic::streamError('partial text', usage: ['input_tokens' => 0, 'output_tokens' => 0])]);
+    it('stores usage that is all zero as unknown, not as free', function (array $usage) {
+        FakeAnthropic::script([FakeAnthropic::streamError('partial text', usage: $usage)]);
 
         Streams::drain((new AssistantAgent)->stream('Hi', model: FakeAnthropic::MODEL));
         $run = ($this->stored)();
 
         expect(Captured::pick([$run->trace()], Failures::TRACE)[0])->toBe(Failures::trace('failed', false, 2, $this->failure))
             ->and(Captured::pick($run->spans(), Failures::SPAN)[1])->toBe(Failures::span('step', 1, 0, 'failed', $this->failure));
-    });
+    })->with([
+        'no cache counts' => [['input_tokens' => 0, 'output_tokens' => 0]],
+        'cache counts of zero' => [['input_tokens' => 0, 'output_tokens' => 0, 'cache_read_input_tokens' => 0, 'cache_creation_input_tokens' => 0]],
+    ]);
 });
 
 describe('a stream that closes before its finish event', function () {

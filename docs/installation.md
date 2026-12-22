@@ -44,9 +44,9 @@ and newer versions report more:
 | 1.2.2 | A failed embeddings, classification, reranking, image, audio or transcription call is recorded as Failed, with its error. Before, no event names it, so it mostly ends as Incomplete. |
 | 1.4.0 | A tool that throws no longer ends the run, so a failed tool can sit in a completed run. The call that writes a conversation's title is recorded and priced. |
 | 1.4.1 | A sub-agent that fails also fails the tool that delegated to it. |
-| 1.4.3 | A streamed step that fails keeps the tokens the provider reported before the failure, and their cost. Before, the tokens are Not reported and the cost is Not captured. An OpenRouter rate limit or overload sent in a `200` response is classified as such and can fail over. |
+| 1.4.3 | A streamed step that fails keeps the tokens the provider reported before the failure, and their cost. Before, the tokens are Not reported and the cost is Not captured. An OpenRouter rate limit or overload sent in a `200` response is classified as such and can fail over, unless the call was streamed. |
 | 1.5.0 | Runs through the `laravel-cloud` and `open-responses` providers are recorded under those names. Trail lists a cost for them once their models have [a price](cost.md#how-a-price-is-found). |
-| 1.6.0 | A stream that closes before the provider finished is a Failed run. Before, that was so for OpenAI, while with most other providers it is Completed with the text that arrived. |
+| 1.6.0 | A stream that closes before the provider finished is a Failed run. Before, that was so for OpenAI from 1.2.1, while with most other providers it is Completed with the text that arrived. |
 | 1.7.0 | Each delegation to a sub-agent that remembers conversations opens a conversation of its own. When titles are generated, each one adds a title run to the trace. |
 
 [What is recorded](recording.md) has the detail.

@@ -754,13 +754,20 @@ class Recorder
 
     /**
      * The usage the provider reported before a stream failed, or null when it reported none. The
-     * SDK passes it on from 1.4.3; earlier versions have no such property.
+     * SDK passes it on from 1.4.3; earlier versions have no such property. These are the counts the
+     * stream opened with, so zeros alone, cache counts included, only mean that nothing was counted yet.
      */
     private function usageBeforeFailure(object $event): ?TextUsage
     {
         $usage = $event->usage ?? null;
 
-        return $usage instanceof TextUsage ? $usage : null;
+        if (! $usage instanceof TextUsage) {
+            return null;
+        }
+
+        $highest = max($usage->inputTokens, $usage->outputTokens, $usage->cacheReadInputTokens ?? 0, $usage->cacheWriteInputTokens ?? 0);
+
+        return $highest > 0 ? $usage : null;
     }
 
     public function toolFailed(ToolFailed $event): void
