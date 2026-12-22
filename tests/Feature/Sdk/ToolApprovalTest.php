@@ -4,6 +4,7 @@ use Astro\Trail\Tests\Fixtures\Agents\AssistantAgent;
 use Astro\Trail\Tests\Fixtures\Agents\RememberingAgent;
 use Astro\Trail\Tests\Fixtures\Conversations\ConversationParticipant;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
+use Astro\Trail\Tests\Fixtures\Sdk\Sdk;
 use Astro\Trail\Tests\Fixtures\Tools\ApprovalTool;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
 use Laravel\Ai\Approvals\Decision;
@@ -186,7 +187,9 @@ describe('a run that pauses', function () {
             $streamed[] = class_basename($event);
         }
 
-        expect($streamed)->toBe(['StreamStart', 'ToolCall', 'ToolApprovalRequest', 'StreamEnd'])
+        expect($streamed)->toBe(Sdk::streamsToolInput()
+            ? ['StreamStart', 'ToolInputStart', 'ToolInputDelta', 'ToolCall', 'ToolApprovalRequest', 'StreamEnd']
+            : ['StreamStart', 'ToolCall', 'ToolApprovalRequest', 'StreamEnd'])
             ->and($this->sdk->timeline())->toBe([
                 'StreamingAgent',
                 'StartingStep#0',

@@ -1,8 +1,10 @@
 <?php
 
 use Astro\Trail\Tests\Fixtures\Agents\AssistantAgent;
+use Astro\Trail\Tests\Fixtures\Capture\Streams;
 use Astro\Trail\Tests\Fixtures\Sdk\EventLog;
 use Astro\Trail\Tests\Fixtures\Sdk\FakeAnthropic;
+use Astro\Trail\Tests\Fixtures\Sdk\Sdk;
 use Astro\Trail\Tests\Fixtures\Tools\LookupTool;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Event;
@@ -87,12 +89,24 @@ function streamTrace(EventLog $sdk, iterable $stream, ?int $stopAfter = null): a
 }
 
 /**
- * Start a run that calls one tool and then answers, read $stopAfter events of it, and abandon it.
- * Every reference to the response is dropped when this returns.
+ * What a streamed step hands over for one tool call.
  *
- * @return array{list<string>, list<string>, list<string>, FakeAnthropic}
+ * @return list<string>
  */
-function streamAbandonedAfter(EventLog $sdk, int $stopAfter): array
+function streamedToolCall(): array
+{
+    return Sdk::streamsToolInput()
+        ? ['stream:ToolInputStart', 'stream:ToolInputDelta', 'stream:ToolCall']
+        : ['stream:ToolCall'];
+}
+
+/**
+ * Start a run that calls one tool and then answers, read it until the $occurrence-th $event, and
+ * abandon it. Every reference to the response is dropped when this returns.
+ *
+ * @return array{list<string>, list<string>, FakeAnthropic}
+ */
+function streamAbandonedAt(EventLog $sdk, string $event, int $occurrence = 1): array
 {
     $anthropic = FakeAnthropic::script([
         FakeAnthropic::toolUse([['id' => 'toolu_1', 'name' => 'lookup', 'input' => ['query' => 'x']]], text: 'Let me look'),
@@ -109,13 +123,13 @@ function streamAbandonedAfter(EventLog $sdk, int $stopAfter): array
             $callbacks[] = 'catch';
         });
 
-    [$trace] = streamTrace($sdk, $response, $stopAfter);
+    Streams::drainUntil($response, $event, $occurrence);
 
     $atBreak = $sdk->timeline();
 
     unset($response);
 
-    return [$trace, $atBreak, $callbacks, $anthropic];
+    return [$atBreak, $callbacks, $anthropic];
 }
 
 describe('event order', function () {
@@ -161,7 +175,7 @@ describe('event order', function () {
                 'stream:TextDelta(Let)',
                 'stream:TextDelta( me)',
                 'stream:TextDelta( look)',
-                'stream:ToolCall',
+                ...streamedToolCall(),
                 'stream:TextEnd',
                 'sdk:StepCompleted#0',
                 'sdk:InvokingTool(lookup)',
@@ -404,9 +418,11 @@ describe('the streamed response', function () {
     });
 
     it('also exposes the drained result on the streamable response itself', function () {
-        expect($this->stream->events)->toHaveCount(14)
+        $count = 13 + count(streamedToolCall());
+
+        expect($this->stream->events)->toHaveCount($count)
             ->and($this->stream->events->last())->toBeInstanceOf(StreamEnd::class)
-            ->and($this->response->events)->toHaveCount(14);
+            ->and($this->response->events)->toHaveCount($count);
     });
 });
 
@@ -506,10 +522,11 @@ describe('with several providers', function () {
 });
 
 describe('abandoned streams', function () {
-    // Stream events the tool run hands over, in order: 1 StreamStart, 2 TextStart, 3-5 TextDelta,
-    // 6 ToolCall, 7 TextEnd, 8 ToolResult, 9 StreamStart, 10 TextStart, 11-12 TextDelta, 13 TextEnd, 14 StreamEnd.
-    it('records no terminal event whenever the consumer stops', function (int $stopAfter, array $expected) {
-        [, $atBreak, $callbacks] = streamAbandonedAfter($this->sdk, $stopAfter);
+    // Each stop point is the stream event the consumer stopped at, and which one of its kind. The tool run hands
+    // over StreamStart, TextStart, three TextDelta, the tool call, TextEnd and ToolResult, and then StreamStart,
+    // TextStart, two TextDelta, TextEnd and StreamEnd.
+    it('records no terminal event whenever the consumer stops', function (string $event, int $occurrence, array $expected) {
+        [$atBreak, $callbacks] = streamAbandonedAt($this->sdk, $event, $occurrence);
 
         $afterDestroy = $this->sdk->timeline();
 
@@ -522,14 +539,14 @@ describe('abandoned streams', function () {
             ->and($this->sdk->of(AgentStreamed::class))->toBe([])
             ->and($this->sdk->of(AgentFailed::class))->toBe([]);
     })->with([
-        'before the first step completes' => [2, ['StreamingAgent', 'StartingStep#0']],
-        'in the middle of the first step text' => [4, ['StreamingAgent', 'StartingStep#0']],
-        'right after the tool ran' => [8, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)']],
-        'as the second step starts' => [9, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)', 'StartingStep#1']],
+        'before the first step completes' => ['TextStart', 1, ['StreamingAgent', 'StartingStep#0']],
+        'in the middle of the first step text' => ['TextDelta', 2, ['StreamingAgent', 'StartingStep#0']],
+        'right after the tool ran' => ['ToolResult', 1, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)']],
+        'as the second step starts' => ['StreamStart', 2, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)', 'StartingStep#1']],
         // StepCompleted#1 only fires once the consumer asks for the event after TextEnd.
-        'after the last text of the final step' => [13, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)', 'StartingStep#1']],
+        'after the last text of the final step' => ['TextEnd', 2, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)', 'StartingStep#1']],
         // AgentStreamed only fires once the consumer asks for the event after StreamEnd.
-        'on the final StreamEnd' => [14, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)', 'StartingStep#1', 'StepCompleted#1']],
+        'on the final StreamEnd' => ['StreamEnd', 1, ['StreamingAgent', 'StartingStep#0', 'StepCompleted#0', 'InvokingTool(lookup)', 'ToolInvoked(lookup)', 'StartingStep#1', 'StepCompleted#1']],
     ]);
 
     it('records nothing at all for a stream that is never iterated', function () {
@@ -545,7 +562,7 @@ describe('abandoned streams', function () {
     });
 
     it('does not send the next request once the consumer stopped after the tool ran', function () {
-        [, , , $anthropic] = streamAbandonedAfter($this->sdk, 8);
+        [, , $anthropic] = streamAbandonedAt($this->sdk, 'ToolResult');
 
         gc_collect_cycles();
 
@@ -681,7 +698,7 @@ describe('failures', function () {
             'sdk:StreamingAgent',
             'sdk:StartingStep#0',
             'stream:StreamStart',
-            'stream:ToolCall',
+            ...streamedToolCall(),
             'sdk:StepCompleted#0',
             'sdk:InvokingTool(lookup)',
             'sdk:ToolInvoked(lookup)',

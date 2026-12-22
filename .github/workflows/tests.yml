@@ -93,10 +93,16 @@ jobs:
           extensions: pdo_sqlite
           coverage: none
 
+      # laravel/ai 1.1 and 1.2 are supported, but Composer does not install a release with a known
+      # advisory. PKSA-q4kk-fdbg-szk2 covers laravel/ai up to 1.2.3 and is the only one let through.
+      - name: Allow the SDK releases of one advisory
+        run: composer config --global policy.advisories.ignore-id PKSA-q4kk-fdbg-szk2
+
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
           composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-progress
+          php -r "require 'vendor/autoload.php'; if (Composer\\InstalledVersions::getPrettyVersion('laravel/ai') !== 'v1.1.0') { exit(1); }"
 
       - name: Pest
         run: vendor/bin/pest
@@ -122,6 +128,11 @@ jobs:
           php-version: '8.4'
           extensions: pdo_sqlite
           coverage: none
+
+      # laravel/ai 1.1 and 1.2 are supported, but Composer does not install a release with a known
+      # advisory. PKSA-q4kk-fdbg-szk2 covers laravel/ai up to 1.2.3 and is the only one let through.
+      - name: Allow the SDK releases of one advisory
+        run: composer config --global policy.advisories.ignore-id PKSA-q4kk-fdbg-szk2
 
       - name: Resolve exact SDK compatibility version
         run: |
