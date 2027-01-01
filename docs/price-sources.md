@@ -22,11 +22,12 @@ frozen recorded costs and upgrading a published config, see [Cost](cost.md).
   the standard rate applies. Law and Healthcare configurations have promotional rates: GPT-6.3
   Astra for Law through **2027-03-31**, the others and GPT-6 Rosalind at least through
   **2026-12-31**. Cyber and Rosalind models require additional access approval.
-- Gemini uses non-audio input rates, including text-only Embedding 2 usage. Flash 3.6/3.8 and Robotics ER 2 introductory prices end **2026-12-31**.
-  Those rates double on **2027-01-01**, also for the IDs routed to them. Google also starts charging
-  cache writes on Gemini 4 models on **2027-01-12**. The package never changes rates automatically.
-  Google routes deprecated 3.5 Flash to 3.6 Flash, 3.7 Flash and 2.5 Pro to 3.8 Flash, 2.5 Flash to
-  3.5 Flash-Lite and 4 Argon to Carbon, so those IDs use the destination's current rates.
+- Gemini uses non-audio input rates, including text-only Embedding 2 usage. Flash 3.6/3.8 and
+  Robotics ER 2 use the standard prices that apply from **2027-01-01**, when their introductory
+  prices ended; so do the IDs routed to them. Google also starts charging cache writes on Gemini 4
+  models on **2027-01-12**. The package never changes rates automatically. Google routes deprecated
+  3.5 Flash to 3.6 Flash, 3.7 Flash and 2.5 Pro to 3.8 Flash, 2.5 Flash to 3.5 Flash-Lite and 4
+  Argon to Carbon, so those IDs use the destination's current rates.
 - GLM and DeepSeek models that Mistral hosts use Mistral's own rates. `mistral-large-latest`,
   `zai-glm-5` and `zai-glm-latest` have the rates of the models they point to now.
   Mistral can move them, and the table does not follow. Mistral Embed's model card supplies its rate
@@ -217,15 +218,15 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `gemini-4-neon` | 3 | 15 | 0.15 | — | — | — |
 | `gemini-4-hydrogen` | 1.5 | 7.5 | 0.075 | — | — | — |
 | `gemini-helium` | 1.5 | 7.5 | 0.075 | — | — | — |
-| `gemini-3.8-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
-| `gemini-3.7-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
-| `gemini-3.6-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
-| `gemini-3.5-flash` | 0.75 | 3.75 | 0.075 | — | — | — |
+| `gemini-3.8-flash` | 1.5 | 7.5 | 0.15 | — | — | — |
+| `gemini-3.7-flash` | 1.5 | 7.5 | 0.15 | — | — | — |
+| `gemini-3.6-flash` | 1.5 | 7.5 | 0.15 | — | — | — |
+| `gemini-3.5-flash` | 1.5 | 7.5 | 0.15 | — | — | — |
 | `gemini-3.5-flash-lite` | 0.3 | 2.5 | 0.03 | — | — | — |
 | `gemini-3.1-flash-lite` | 0.25 | 1.5 | 0.025 | — | — | — |
 | `gemini-3.1-pro-preview` | 2 | 12 | 0.2 | — | — | — |
 | `gemini-3-flash-preview` | 0.5 | 3 | 0.05 | — | — | — |
-| `gemini-2.5-pro` | 0.75 | 3.75 | 0.075 | — | — | — |
+| `gemini-2.5-pro` | 1.5 | 7.5 | 0.15 | — | — | — |
 | `gemini-2.5-flash` | 0.3 | 2.5 | 0.03 | — | — | — |
 | `gemini-2.5-flash-lite` | 0.1 | 0.4 | 0.01 | — | — | — |
 | `gemini-decision-2` | 0.1 | — | — | — | — | — |
@@ -234,7 +235,7 @@ the count; unlisted supported version suffixes continue to resolve through the e
 | `gemini-embedding-2` | 0.2 | — | — | — | — | — |
 | `gemini-4-argon` | 4 | 20 | 0.2 | — | — | — |
 | `gemini-3.1-pro-preview-customtools` | 2 | 12 | 0.2 | — | — | — |
-| `gemini-robotics-er-2-preview` | 1 | 5 | 0.1 | — | — | — |
+| `gemini-robotics-er-2-preview` | 2 | 10 | 0.2 | — | — | — |
 
 ### mistral
 
