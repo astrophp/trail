@@ -4,6 +4,25 @@ All notable changes to Trail are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Trail follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.2.1 - 2027-01-01
+
+### Changed
+
+- Default prices of the Gemini models whose introductory prices ended on 2026-12-31. They double, as
+  Google announced. US dollars per million tokens, input / output / cache read:
+  - `gemini-3.8-flash` and `gemini-3.6-flash`, and the older IDs Google routes to them
+    (`gemini-3.7-flash`, `gemini-3.5-flash` and `gemini-2.5-pro`): 1.50 / 7.50 / 0.15.
+  - `gemini-robotics-er-2-preview`: 2.00 / 10.00 / 0.20.
+
+### Upgrade
+
+- No migration and no configuration change is needed. Restart long-lived processes.
+- Update soon if you use these models: v1.2.0 and older estimate half their real cost from
+  2027-01-01. Recorded costs do not change, so runs recorded before you update keep the old price.
+- If you published `config/trail.php` with its `pricing` array, merge the new prices into your copy:
+  a published array replaces the package's table. Prices saved in the dashboard are not changed
+  either.
+
 ## v1.2.0 - 2026-12-22
 
 ### Added
